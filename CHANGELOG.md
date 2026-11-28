@@ -5,6 +5,35 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_resequence: 19.0.1.0.0] — 2026-11-28
+
+### Field operation numaralarını sıkılaştıran Head Office sihirbazı
+
+- **Yeni modül `field_operation_resequence`:** aktif ve arşiv tüm
+  `field.operation` kayıtlarını `create_date asc, id asc` sırasıyla `1..N`
+  yeniden numaralar; seri sayacını `N + 1`'e çeker. `prefix`/`suffix`/`padding`
+  mevcut seriden korunur, biçim view'a gömülmez.
+- Sihirbaz `field_operation.service_group_all` (Head Office) ile sınırlı;
+  `service_group_manager` bu grubu miras alır, normal ofis kullanıcısı
+  `AccessError` alır.
+- Kullanıcının erişemediği şirkette iş kaydı varsa veya bir record rule kaydı
+  gizliyorsa işlem reddedilir; seri `aktif + global + tarih aralıksız +
+  number_increment = 1` değilse de reddedilir.
+- Seri kaydı ve iş kayıtları kilitlenir; eşzamanlı kayıt oluşumu ya da seri
+  numarası tüketimi tespit edilirse işlem geri alınır ve tekrar denenmesi
+  istenir.
+- Kırıcı davranış: eski referanslar basılı belge, e-posta ve dış sistemlerde
+  metin olarak kalır. Sihirbaz elle çalıştırılmadan hiçbir kayıt değişmez;
+  modül `auto_install: False` olduğu için mevcut veritabanlarına `-u`
+  güncellemesiyle kurulmaz, kurulum bilinçli bir adımdır.
+- 7 yeni regresyon testi eklendi.
+
+**Doğrulama:** temiz Odoo 19 veritabanında
+`-i field_operation_resequence --test-tags=field_operation_resequence`
+→ `0 failed, 0 error(s) of 7 tests`. Davranış probu: 3 kayıt (biri arşivli)
+→ `FO/00001..FO/00003`, PostgreSQL serisi `(50, false)` → `(4, false)`,
+sonrasında yaratılan iş `FO/00004` aldı.
+
 ## [field_operation_geolocation: 19.0.1.9.0 · field_operation_geolocation_board: 19.0.1.2.0] — 2026-11-26
 
 ### GPS takibi tamamen manuel hâle getirildi
