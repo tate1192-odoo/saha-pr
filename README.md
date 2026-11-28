@@ -37,6 +37,7 @@ Lisans: AGPL-3 · Yazar: Softteknik Bilişim · Kod ve docstring İngilizce, dok
 | `field_operation_grease_duct` | Yağlı kanal temizliği: davlumbaz/dikey-yatay kanal/filtre ölçüm satırları (adet + metre), erişim durumu ve notu, sonraki temizlik tarihi, `GRD-<yıl>-` sertifika numarası ve **değerleri basan** sertifika PDF'i (müşteri, teknisyenler, ölçüm tablosu, imzalar) |
 | `field_operation_cost` | Servis maliyeti: `field.operation.cost.line` satırları (işçilik/malzeme/taşeron/araç/other), atanan personel + `hourly_cost` üzerinden otomatik yenileme, tip bazlı toplamlar, ciro-kâr-marj ve maliyet analizi pivot/graph; maliyet alanları `service_group_all`'a kapalı |
 | `field_operation_timesheet` | Personel bazlı zaman satırları (`field.operation.time.line`): planlamadan öneri, ofis onayı ve onaylı satır kilidi, draft/onaylı/beklenen saat toplamları, `hr_attendance` ile ay sonu saha saati ↔ puantaj karşılaştırması |
+| `field_operation_resequence` | Referans sıkılaştırma: aktif + arşiv iş kayıtlarını `create_date`/`id` sırasıyla `1..N` yeniden numaralayan ve seri sayacını `N + 1`'e çeken Head Office sihirbazı (`service_group_all`); erişilemeyen şirket veya kaydı gizleyen kural varsa reddeder |
 
 ## Sürüm düzeni
 
