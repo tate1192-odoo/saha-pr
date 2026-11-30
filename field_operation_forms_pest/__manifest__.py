@@ -1,6 +1,6 @@
 {
     "name": "Field Operation Forms Pest",
-    "version": "19.0.1.4.0",
+    "version": "19.0.1.5.0",
     "category": "Services/Field Service",
     "summary": "Pest tab, stock delivery and form rules on field operation forms",
     "description": """
@@ -37,5 +37,4 @@ from ``field_operation_pest_common``. Form-side lines live in their own model
     "auto_install": False,
     "application": False,
     "pre_init_hook": "pre_init_hook",
-    "post_init_hook": "post_init_hook",
 }

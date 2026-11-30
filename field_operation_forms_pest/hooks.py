@@ -1,14 +1,11 @@
 # Part of Softteknik Bilişim. See LICENSE file for copyright and licensing details.
 
-from .migration_utils import copy_legacy_form_data
-
 # XML ids that move from field_operation_pest to this bridge.  Moving them
 # before the bridge data is loaded makes Odoo update the existing records
 # instead of creating duplicates.
 MOVED_XMLIDS = (
     "field_operation_forms_pest_view",
     "field_operation_forms_pest_picking_view",
-    "field_field_operation_pesticide__forms_id",
     "field_field_operation_forms__application_method",
     "field_field_operation_forms__application_place",
     "field_field_operation_forms__destination_location_id",
@@ -52,8 +49,3 @@ def pre_init_hook(env):
             list(MOVED_XMLIDS),
         ),
     )
-
-
-def post_init_hook(env):
-    """Copy the legacy form data the first time the bridge is installed."""
-    copy_legacy_form_data(env)

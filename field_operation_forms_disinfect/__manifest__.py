@@ -1,6 +1,6 @@
 {
     "name": "Field Operation Forms Disinfect",
-    "version": "19.0.1.4.0",
+    "version": "19.0.1.5.0",
     "category": "Services/Field Service",
     "summary": "Disinfection tab, PDF and e-mail on field operation forms",
     "description": """
