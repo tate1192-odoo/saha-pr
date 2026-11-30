@@ -5,6 +5,27 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_forms_disinfect: 19.0.1.0.0] — 2026-12-01
+
+### Dezenfeksiyon forms modülü kendi başına çalışacak şekilde sadeleştirildi
+
+- `hooks.py`, manifest hook tanımları ve `__init__.py` hook import'ları kaldırıldı.
+- Modül artık `field_operation_disinfect` modülünden XMLID veya veri taşımıyor.
+- Kendi modeli, form görünümü, security kayıtları, sequence'i, PDF'i ve e-posta
+  şablonuyla bağımsız kuruluyor; ilerideki yükseltmeler yalnız kendi migration
+  klasöründe yönetilecek.
+- `field_operation_disinfect_common` ve `field_operation_forms` bağımlılıkları
+  korundu.
+- Satır record rule'larına `forms_all` için tüm veri kuralı eklendi; `forms_user`
+  yalnız `new` / `completed` formların satırlarını görebilip yazabilir.
+- `forms_user` için ürün kataloğu ACL'i salt-okunur yapıldı; yazma yetkisi
+  `forms_manager` ile sınırlandı.
+
+**Doğrulama:** temiz kurulum ve `19.0.1.5.0` kurulu veritabanından
+`19.0.1.0.0` güncellemesi; her ikisinde de `0 failed, 0 error(s) of 7 tests`.
+Güvenlik probu: `forms_all` tüm satırları gördü; `forms_user` `done` formun
+satırını okuyamadı/yazamadı ve ürün kataloğunu yazamadı.
+
 ## [field_operation_forms_pest: 19.0.1.5.0 · field_operation_forms_disinfect: 19.0.1.5.0] — 2026-12-01
 
 ### Legacy veri geçişi genel forms modüllerinden çıkarıldı
