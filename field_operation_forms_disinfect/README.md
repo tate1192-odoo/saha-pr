@@ -22,6 +22,13 @@ silindiğinde form satırları cascade silinir.
 sertifika alanı common modülde kaldığı için operation modülü kaldırıldığında
 forms akışı ve mevcut veriler korunur. Modül `auto_install=False` olarak kurulur.
 
+## Modül Yapısı
+
+- `security/`: ACL ve record rule'lar
+- `data/`: sequence ve e-posta şablonu
+- `report/`: QWeb PDF şablonu ve PH/CL eki
+- `models/`, `views/`, `tests/`: model, form görünümü ve testler
+
 ## Bağımsız Kurulum ve Yükseltme
 
 Modül kendi modelini, form görünümünü, security kayıtlarını, sequence'ini,

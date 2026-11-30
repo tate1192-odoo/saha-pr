@@ -22,6 +22,10 @@ class TestFieldOperationFormsDisinfect(TransactionCase):
         cls.service_type = cls.env["field.operation.type"].search(
             [("type", "=", "disinfect")], limit=1
         )
+        if not cls.service_type:
+            cls.service_type = cls.env["field.operation.type"].create(
+                {"name": "Disinfect", "type": "disinfect"}
+            )
         cls.product = cls.env["field.disinfect.product"].create({"name": "Dispenser"})
 
     def _user(self, login, *groups):

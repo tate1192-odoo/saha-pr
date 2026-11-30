@@ -10,20 +10,19 @@
             <field name="description">Disinfection Service Form</field>
             <field name="body_html" type="html">
                 <div style="font-family: 'Lucica Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 12px; color: rgb(34, 34, 34); background-color: rgb(255, 255, 255); ">
-                    <p>Purchase Request
-                        <t t-out="object.name"/>
-                        for approval
+                    <p>Dear <t t-out="object.customer_id.name or ''"/>,</p>
+                    <p>
+                        Please find attached the disinfection service form
+                        <t t-out="object.name"/>.
                     </p>
-
-                    <p>Details:</p>
-                    <p>Requested by:
-                        <t t-out="object.user_id.name or ''"/>
+                    <p>
+                        Service date:
+                        <t t-out="object.start_date or ''"/>
                     </p>
-
-                    <p>Start Date :
-                        <t t-out="object.start_date"/>
+                    <p>
+                        Regards,<br/>
+                        <t t-out="object.company_id.name or ''"/>
                     </p>
-
                 </div>
             </field>
             <field name="report_template_ids" eval="[(4, ref('field_operation_forms_disinfect.action_field_disinfect_pdf'))]"/>
