@@ -1,6 +1,6 @@
 {
     "name": "Field Operation Forms Disinfect",
-    "version": "19.0.1.5.0",
+    "version": "19.0.1.0.0",
     "category": "Services/Field Service",
     "summary": "Disinfection tab, PDF and e-mail on field operation forms",
     "description": """
@@ -38,6 +38,4 @@ disinfection tab, signed service-form PDF and e-mail template work without
     "installable": True,
     "auto_install": False,
     "application": False,
-    "pre_init_hook": "pre_init_hook",
-    "post_init_hook": "post_init_hook",
 }
