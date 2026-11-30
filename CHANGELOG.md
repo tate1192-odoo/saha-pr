@@ -5,6 +5,27 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_forms_pest: 19.0.1.5.0 · field_operation_forms_disinfect: 19.0.1.5.0] — 2026-12-01
+
+### Legacy veri geçişi genel forms modüllerinden çıkarıldı
+
+- `field_operation_forms_pest` ve `field_operation_forms_disinfect` artık kurulum
+  sırasında müşteri veritabanındaki eski `field_operation_pesticide` veya
+  `field_operation_disinfect` tablolarını otomatik kopyalamıyor.
+- Eski satırların yeni form modellerine aktarılması, snapshot alma ve sayaç/tarih
+  doğrulaması müşteriye özel migration paketinin sorumluluğunda kalıyor.
+- Pest köprüsünün `pre_init_hook` yanlışlıkla taşıdığı
+  `field_field_operation_pesticide__forms_id` XMLID'si `MOVED_XMLIDS` listesinden
+  çıkarıldı; böylece kurulum eski kolonun sahipliğini ele almıyor.
+- Dezenfeksiyon modülünün `post_init_hook` yalnızca Türkçe alan etiketini
+  koruyor; veri kopyalama yapmıyor.
+- Mevcut `19.0.1.3.0` migration script'leri ve `migration_utils.py` dosyaları
+  kaldırıldı; legacy aktarım artık bu iki modülün kurulum/yükseltme akışında yok.
+
+**Doğrulama:** temiz Odoo 19 veritabanında iki modül birlikte kuruldu:
+`0 failed, 0 error(s) of 15 tests`. `19.0.1.4.0` kurulu veritabanından
+`19.0.1.5.0` yükseltmesi de aynı sonucu verdi.
+
 ## [field_operation_resequence: 19.0.1.0.0] — 2026-11-28
 
 ### Field operation numaralarını sıkılaştıran Head Office sihirbazı
