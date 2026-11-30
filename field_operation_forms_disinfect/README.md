@@ -1,7 +1,7 @@
 # Field Operation Forms Disinfect
 
 > `field_operation_forms` için bağımsız dezenfeksiyon sekmesi, PDF ve e-posta.
-> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.5.0`
+> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.0.0`
 
 ## Kapsam
 
@@ -22,15 +22,14 @@ silindiğinde form satırları cascade silinir.
 sertifika alanı common modülde kaldığı için operation modülü kaldırıldığında
 forms akışı ve mevcut veriler korunur. Modül `auto_install=False` olarak kurulur.
 
-## Veri Geçişi
+## Bağımsız Kurulum ve Yükseltme
 
-Bu modül legacy veri kopyalamaz. Eski `field_operation_disinfect` satırlarının
-yeni form modeline aktarılması ve PH/CL değerlerinin doğrulanması müşteriye özel
-migration paketinin sorumluluğundadır. Eski operation modülü ancak veri geçişi
-ve forms testleri doğrulandıktan sonra kaldırılmalıdır.
+Modül kendi modelini, form görünümünü, security kayıtlarını, sequence'ini,
+PDF'ini ve e-posta şablonunu birlikte kurar. `hooks.py` kullanmaz ve
+`field_operation_disinfect` modülünden XMLID veya veri taşıma yapmaz.
 
-`19.0.1.4.0` ortak varlıkları `field_operation_disinfect_common` sahipliğine
-ayırır.
+İlerideki sürüm yükseltmeleri yalnız bu modülün kendi `migrations/` klasöründe
+yönetilir.
 
 ## Testler
 
