@@ -24,6 +24,10 @@ class FieldOperationForms(models.Model):
         self.ensure_one()
         if not self.env.user.has_group("field_operation_forms.forms_manager"):
             raise AccessError(_("You are not allowed to e-mail this form."))
+        if self.service_type != "disinfect":
+            raise UserError(_("This action is only available for disinfection forms."))
+        if self.status == "cancel":
+            raise UserError(_("A cancelled form cannot be e-mailed."))
         template = self.env.ref(
             "field_operation_forms_disinfect.email_field_operation_form_biocidal", False
         )

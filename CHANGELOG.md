@@ -20,11 +20,21 @@ Biçim: [tutulan sürüm] — tarih — commit — açıklama
   yalnız `new` / `completed` formların satırlarını görebilip yazabilir.
 - `forms_user` için ürün kataloğu ACL'i salt-okunur yapıldı; yazma yetkisi
   `forms_manager` ile sınırlandı.
+- Modül yapısı Odoo standardına çekildi: `forms_security/` → `security/`,
+  `data_forms/` → `data/`, `pdf/` ve kök `ph_cl_report.xml` → `report/`.
+- E-posta gövdesi dezenfeksiyon formuna uygun hâle getirildi; e-posta aksiyonu
+  yalnız dezenfeksiyon formlarında ve iptal olmayan kayıtlarda çalışıyor.
+- PDF tarih formatı `dd/MM/yyyy HH:mm` yapıldı. Rapor Print menüsünden
+  kaldırıldı; yalnız dezenfeksiyon formundaki **Print** butonundan açılıyor.
+- Satır `status`, `start_date` ve `end_date` alanları forma related/store yapıldı;
+  satır referansı kopyalamada yeniden üretiliyor (`copy=False`).
 
 **Doğrulama:** temiz kurulum ve `19.0.1.5.0` kurulu veritabanından
 `19.0.1.0.0` güncellemesi; her ikisinde de `0 failed, 0 error(s) of 7 tests`.
 Güvenlik probu: `forms_all` tüm satırları gördü; `forms_user` `done` formun
-satırını okuyamadı/yazamadı ve ürün kataloğunu yazamadı.
+satırını okuyamadı/yazamadı ve ürün kataloğunu yazamadı. Rapor/e-posta probu:
+15:30 doğru basıldı, rapor Print menüsüne bağlı değil, e-posta gövdesi
+dezenfeksiyon metnini taşıyor.
 
 ## [field_operation_forms_pest: 19.0.1.5.0 · field_operation_forms_disinfect: 19.0.1.5.0] — 2026-12-01
 
