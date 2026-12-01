@@ -80,7 +80,9 @@ class FieldOperationForms(models.Model):
         "stock.location", string="Source Location", default=_default_location_id
     )
     destination_location_id = fields.Many2one(
-        "stock.location", string="Destination Location", default=_default_out_location_id
+        "stock.location",
+        string="Destination Location",
+        default=_default_out_location_id,
     )
 
     picking_count = fields.Integer(
@@ -97,6 +99,10 @@ class FieldOperationForms(models.Model):
         self.ensure_one()
         if not self.env.user.has_group("field_operation_forms.forms_user"):
             raise AccessError(_("You are not allowed to create the delivery order."))
+        if self.service_type != "pest":
+            raise UserError(_("This action is only available for pest forms."))
+        if self.status == "cancel":
+            raise UserError(_("A cancelled form cannot create a delivery order."))
         if not self.pesticide_ids:
             raise UserError(_("Add at least one pesticide line before the transfer."))
         if self.source_location_id == self.destination_location_id:

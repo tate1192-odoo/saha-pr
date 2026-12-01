@@ -5,6 +5,29 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_forms_pest: 19.0.1.0.0] — 2026-12-01
+
+### Pest forms modülü kendi başına çalışacak şekilde sadeleştirildi
+
+- `hooks.py`, manifest hook tanımı ve `__init__.py` hook import'u kaldırıldı.
+- Modül artık `field_operation_pest` modülünden XMLID veya veri taşımıyor.
+- Modül yapısı Odoo standardına çekildi: `forms_security/` → `security/`,
+  model dosyası `field_operation_forms_pest.py` olarak yeniden adlandırıldı.
+- `forms_all` için satır kuralı eklendi; `forms_user` yalnız `new` / `completed`
+  formların satırlarını görebilip yazabiliyor.
+- `forms_user` için zararlı türü kataloğu ACL'i salt-okunur yapıldı; yazma
+  yetkisi `forms_manager` ile sınırlandı.
+- Satır `status`, `start_date`, `end_date` alanları forma related/store yapıldı;
+  satır referansı kopyalamada yeniden üretiliyor (`copy=False`).
+- Teslimat aksiyonu yalnız pest formlarında ve iptal olmayan kayıtlarda çalışıyor.
+- Stok bağlantı alanlarının etiketi `Field Operation Form` olarak düzeltildi.
+
+**Doğrulama:** temiz kurulum ve `19.0.1.5.0` kurulu veritabanından
+`19.0.1.0.0` güncellemesi; her ikisinde de `0 failed, 0 error(s) of 8 tests`.
+Güvenlik probu: `forms_all` tüm satırları gördü; `forms_user` `done` formun
+satırını okuyamadı/yazamadı, zararlı türü kataloğunu yazamadı ve pest olmayan
+formda teslimat başlatamadı.
+
 ## [field_operation_forms_disinfect: 19.0.1.0.0] — 2026-12-01
 
 ### Dezenfeksiyon forms modülü kendi başına çalışacak şekilde sadeleştirildi
