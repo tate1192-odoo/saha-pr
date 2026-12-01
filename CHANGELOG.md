@@ -5,6 +5,22 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [Modül ikonları] — 2026-12-01
+
+### Modül ikonları ayrıştırıldı ve eksikler tamamlandı
+
+- Aynı PNG/SVG ikonunu paylaşan modüller için modüle özgü renk ve monogramlı
+  ikon seti üretildi.
+- `field_operation_disinfect_common`, `field_operation_pest_common`,
+  `field_operation_repeat`, `field_operation_resequence` ve
+  `field_operation_geolocation_board` için eksik ikonlar eklendi.
+- `field_operation_cost`, `field_operation_forms_grease_duct`,
+  `field_operation_grease_duct`, `field_operation_holiday`,
+  `field_operation_report`, `field_operation_stock` ve `field_operation_timesheet`
+  için eksik SVG ikonları tamamlandı.
+- `field_operation`, `field_operation_gantt` ve `field_operation_whatsapp`
+  ikonlarına dokunulmadı.
+
 ## [field_operation_forms_pest: 19.0.1.0.0] — 2026-12-01
 
 ### Pest forms modülü kendi başına çalışacak şekilde sadeleştirildi
