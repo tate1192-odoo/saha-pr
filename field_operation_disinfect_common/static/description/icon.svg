@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <rect width="256" height="256" rx="56" fill="#26A69A"/>
+  <rect x="54" y="34" width="148" height="180" rx="16" fill="#FFFFFF"/>
+  <path d="M150 34H186A16 16 0 0 1 202 50V86Z" fill="#E6EEF3"/>
+  <rect x="80" y="104" width="76" height="9" rx="4.5" fill="#D5E0E7"/>
+  <rect x="80" y="130" width="62" height="9" rx="4.5" fill="#D5E0E7"/>
+  <rect x="80" y="156" width="70" height="9" rx="4.5" fill="#D5E0E7"/>
+  <circle cx="190" cy="190" r="42" fill="#FFFFFF"/>
+  <circle cx="190" cy="190" r="34" fill="#26A69A"/>
+  <text x="190" y="201" text-anchor="middle" font-family="Lato, DejaVu Sans, Arial, sans-serif"
+        font-size="28" font-weight="700" fill="#FFFFFF">DC</text>
+</svg>
