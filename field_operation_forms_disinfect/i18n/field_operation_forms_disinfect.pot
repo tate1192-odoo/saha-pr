@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 15:02+0000\n"
-"PO-Revision-Date: 2026-11-20 15:02+0000\n"
+"POT-Creation-Date: 2026-11-30 23:07+0000\n"
+"PO-Revision-Date: 2026-11-30 23:07+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -23,23 +23,36 @@ msgid ""
 msgstr ""
 
 #. module: field_operation_forms_disinfect
+#: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_ph_cl
+msgid ""
+"<br/>\n"
+"                    <strong>After CL:</strong>"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_ph_cl
+msgid ""
+"<br/>\n"
+"                    <strong>After PH:</strong>"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
 #: model:mail.template,body_html:field_operation_forms_disinfect.email_field_operation_form_biocidal
 msgid ""
 "<div style=\"font-family: 'Lucica Grande', Ubuntu, Arial, Verdana, sans-serif; font-size: 12px; color: rgb(34, 34, 34); background-color: rgb(255, 255, 255); \">\n"
-"                    <p>Purchase Request\n"
-"                        <t t-out=\"object.name\"/>\n"
-"                        for approval\n"
+"                    <p>Dear <t t-out=\"object.customer_id.name or ''\"/>,</p>\n"
+"                    <p>\n"
+"                        Please find attached the disinfection service form\n"
+"                        <t t-out=\"object.name\"/>.\n"
 "                    </p>\n"
-"\n"
-"                    <p>Details:</p>\n"
-"                    <p>Requested by:\n"
-"                        <t t-out=\"object.user_id.name or ''\"/>\n"
+"                    <p>\n"
+"                        Service date:\n"
+"                        <t t-out=\"object.start_date or ''\"/>\n"
 "                    </p>\n"
-"\n"
-"                    <p>Start Date :\n"
-"                        <t t-out=\"object.start_date\"/>\n"
+"                    <p>\n"
+"                        Regards,<br/>\n"
+"                        <t t-out=\"object.company_id.name or ''\"/>\n"
 "                    </p>\n"
-"\n"
 "                </div>\n"
 "            "
 msgstr ""
@@ -55,6 +68,16 @@ msgid "<strong>Address:</strong>"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
+#: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_ph_cl
+msgid "<strong>Before CL:</strong>"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_ph_cl
+msgid "<strong>Before PH:</strong>"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
 #: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_layout
 msgid "<strong>Customer:</strong>"
 msgstr ""
@@ -64,6 +87,12 @@ msgstr ""
 msgid ""
 "<strong>Solution:</strong>\n"
 "                <br/>"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#. odoo-python
+#: code:addons/field_operation_forms_disinfect/models/field_operation_form.py:0
+msgid "A cancelled form cannot be e-mailed."
 msgstr ""
 
 #. module: field_operation_forms_disinfect
@@ -97,8 +126,34 @@ msgid "Before PH"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__cleaning
 #: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_layout
 msgid "Cleaning"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__company_id
+msgid "Company"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__user_id
+msgid "Created By"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__customer_id
+msgid "Customer"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
@@ -113,6 +168,7 @@ msgid "Disinfect"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__disinfection
 #: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_layout
 msgid "Disinfection"
 msgstr ""
@@ -131,8 +187,8 @@ msgid "Disinfection Service Form"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
-#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_disinfect__display_name
 #: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms__display_name
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -142,8 +198,8 @@ msgid "Email"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
-#: model:ir.model,name:field_operation_forms_disinfect.model_field_operation_disinfect
-msgid "Field Operation Disinfect"
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__end_date
+msgid "End Date"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
@@ -152,14 +208,30 @@ msgid "Field Operation Forms"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
+#: model:ir.model,name:field_operation_forms_disinfect.model_field_operation_forms_disinfect
+msgid "Field Operation Forms Disinfect Line"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__filter_change
 #: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_layout
 msgid "Filter Change"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
-#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_disinfect__id
 #: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms__id
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__id
 msgid "ID"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__write_date
+msgid "Last Updated on"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
@@ -168,18 +240,65 @@ msgid "Marc Demo"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
-#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_disinfect__forms_id
+#. odoo-python
+#: code:addons/field_operation_forms_disinfect/models/field_operation_forms_disinfect.py:0
+msgid "New"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__forms_id
 msgid "Operation Form"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__ozone
 #: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_layout
 msgid "Ozone"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
+#: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_operation_forms_disinfect_print_view
+msgid "Print"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__product_id
+msgid "Product"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__name
+msgid "Reference"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
 #: model_terms:ir.ui.view,arch_db:field_operation_forms_disinfect.field_disinfect_layout
 msgid "Signature"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__start_date
+msgid "Start Date"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__status
+msgid "Status"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__subject
+msgid "Subject"
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#: model:ir.model.fields,field_description:field_operation_forms_disinfect.field_field_operation_forms_disinfect__tank_dimensions
+msgid "Tank Dimensions"
 msgstr ""
 
 #. module: field_operation_forms_disinfect
@@ -191,6 +310,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/field_operation_forms_disinfect/models/field_operation_form.py:0
 msgid "The disinfection form e-mail template is missing."
+msgstr ""
+
+#. module: field_operation_forms_disinfect
+#. odoo-python
+#: code:addons/field_operation_forms_disinfect/models/field_operation_form.py:0
+msgid "This action is only available for disinfection forms."
 msgstr ""
 
 #. module: field_operation_forms_disinfect

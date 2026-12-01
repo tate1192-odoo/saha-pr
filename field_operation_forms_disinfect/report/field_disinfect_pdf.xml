@@ -23,7 +23,7 @@
                     <span t-field="doc.name"/>
                     <br/>
                     <span>Date:</span>
-                    <span t-field="doc.start_date" t-options="{'widget': 'datetime', 'format': 'dd/MM/YYYY - hh:mm'}">
+                    <span t-field="doc.start_date" t-options="{'widget': 'datetime', 'format': 'dd/MM/yyyy HH:mm'}">
                         2023-01-01
                     </span>
                 </div>
@@ -160,8 +160,6 @@
         <field name="report_name">field_operation_forms_disinfect.pdf_field_disinfect</field>
         <field name="report_file">field_operation_forms_disinfect.pdf_field_disinfect</field>
         <!--  <field name="paperformat_id" ref="uzman_pdf.paper_project_task"/> -->
-        <field name="binding_model_id" ref="field_operation_forms.model_field_operation_forms"/>
-        <field name="binding_type">report</field>
     </record>
 
 </odoo>

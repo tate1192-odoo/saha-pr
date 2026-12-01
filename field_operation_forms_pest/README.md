@@ -1,7 +1,7 @@
 # Field Operation Forms Pest
 
 > `field_operation_forms` için bağımsız pest sekmesi ve stok teslimat akışı.
-> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.5.0`
+> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.0.0`
 
 ## Kapsam
 
@@ -24,14 +24,20 @@ silindiğinde form satırları cascade silinir.
 metadata'sı common modülde kaldığı için operation modülü kaldırıldığında forms
 akışı ve mevcut veriler korunur. Modül `auto_install=False` olarak kurulur.
 
-## Veri Geçişi
+## Modül Yapısı
 
-Bu modül legacy veri kopyalamaz. Eski `field_operation_pesticide` satırlarının
-yeni form modeline aktarılması, snapshot alma ve doğrulama müşteriye özel
-migration paketinin sorumluluğundadır. Eski operation modülü ancak veri geçişi
-ve forms testleri doğrulandıktan sonra kaldırılmalıdır.
+- `security/`: ACL ve record rule'lar
+- `data/`: form satırı sequence'i
+- `models/`, `views/`, `tests/`: model, form görünümü ve testler
 
-`19.0.1.4.0` ortak varlıkları `field_operation_pest_common` sahipliğine ayırır.
+## Bağımsız Kurulum ve Yükseltme
+
+Modül kendi modelini, form görünümünü, security kayıtlarını, sequence'ini ve
+stok bağlantılarını birlikte kurar. `hooks.py` kullanmaz ve
+`field_operation_pest` modülünden XMLID veya veri taşıma yapmaz.
+
+İlerideki sürüm yükseltmeleri yalnız bu modülün kendi `migrations/` klasöründe
+yönetilir.
 
 ## Testler
 

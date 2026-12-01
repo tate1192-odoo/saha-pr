@@ -34,6 +34,19 @@
         </field>
     </record>
 
+    <record id="field_operation_forms_disinfect_print_view" model="ir.ui.view">
+        <field name="name">field.operation.forms.disinfect.print</field>
+        <field name="model">field.operation.forms</field>
+        <field name="inherit_id" ref="field_operation_forms.field_operation_forms_form_view"/>
+        <field name="priority" eval="6"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(action_field_disinfect_pdf)d" string="Print" type="action"
+                        class="btn-secondary" invisible="service_type != 'disinfect'"/>
+            </xpath>
+        </field>
+    </record>
+
     <record id="field_operation_forms_disinfect_mail_view" model="ir.ui.view">
         <field name="name">field.operation.forms.disinfect.mail</field>
         <field name="model">field.operation.forms</field>
