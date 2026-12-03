@@ -5,6 +5,39 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_pest_analysis: 19.0.1.0.0] — 2026-12-03 — 997e893
+
+### PR review revizyonu
+
+- Recurrence ve geçmiş sorguları `_read_group` ile toplandı; tüm operasyon
+  kayıtlarını Python'a alma kaldırıldı.
+- Müşterisiz servisler `without_partner` sayacı ve PDF dipnotuyla ayrıldı.
+- Analiz pivot/graph'larında sentetik sample verisi kapatıldı.
+- Pest türü toplamları dönem `_read_group` sonucundan türetildi.
+- Boş müşteri ve örnek veri davranışı için regresyon kapsamı genişletildi.
+
+**Doğrulama:** `pest_analysis_pr_review2`: `0 failed, 0 error(s) of 18 tests`.
+
+## [field_operation_pest_analysis: 19.0.1.0.0] — 2026-12-03 — 08a1956
+
+### Pest trend analizi repoya alındı
+
+- Salt-okunur pest servis/tür pivot-graph-list analizleri, pestisit tüketimi,
+  veri kalitesi ekranı ve dönemsel PDF trend raporu eklendi.
+- v19'da geçersiz `id` ölçüleri built-in count ölçüsüne çevrildi; graph
+  group-by context anahtarı düzeltildi.
+- Kısmi tarih aralıklarında son çeyreğin düşmesi önlendi.
+- Pestisit tüketimi `product_id + product_uom` bazında gruplandı; ürün/kök
+  seviyesindeki karışık birimli alt toplamlar kaldırıldı.
+- Analiz formu iş akışı ve smart button'ları taşımayan bağımsız read-only form
+  olarak tanımlandı; list/pivot/graph/form action bağları açık hale getirildi.
+- Core pivot/graph varsayılanlarını korumak için view priority ayarlandı.
+
+**Doğrulama:** temiz `pest_analysis_pr_release` kurulumu ve güncellemesi
+`0 failed, 0 error(s) of 17 tests`; HOOT `Passed 3 tests (17 assertions)`;
+33 modüllük suite `0 failed, 0 error(s) of 514 tests`. Pre-commit, Ruff,
+AST/XML ve JS syntax kontrolleri geçti.
+
 ## [Modül ikonları] — 2026-12-01
 
 ### Modül ikonları ayrıştırıldı ve eksikler tamamlandı

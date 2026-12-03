@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="pest_trend_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <t t-set="data" t-value="wizard._get_trend_data()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Pest Control Trend Report</h2>
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <strong>Period:</strong>
+                                <span t-field="wizard.date_from"/>
+                                -
+                                <span t-field="wizard.date_to"/>
+                            </div>
+                            <div class="col-3">
+                                <strong>Group By:</strong>
+                                <span t-out="dict(wizard._fields['group_by'].selection).get(wizard.group_by)"/>
+                            </div>
+                            <div class="col-2">
+                                <strong>Services:</strong>
+                                <span t-out="data['totals']['services']"/>
+                            </div>
+                            <div class="col-3">
+                                <strong>Customers:</strong>
+                                <span t-out="data['recurrence']['customers']"/>
+                            </div>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                            <h3 class="mt-4">Services per Period and Pest Type</h3>
+                            <table class="table table-sm table-bordered o_main_table">
+                                <thead>
+                                    <tr>
+                                        <th>Period</th>
+                                        <th class="text-end" t-foreach="data['types']" t-as="type_col">
+                                            <span t-out="type_col['name']"/>
+                                        </th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['periods']" t-as="period">
+                                        <td><span t-out="period['label']"/></td>
+                                        <td class="text-end" t-foreach="data['types']" t-as="type_cell">
+                                            <span t-out="type_cell['counts'].get(period['key'], 0)"/>
+                                        </td>
+                                        <td class="text-end"><span t-out="period['total']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted small"
+                               t-if="data['totals']['typed'] &gt; data['totals']['services']">
+                                A service may carry more than one pest type, so the type
+                                columns add up to more than the service total.
+                            </p>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                            <h3 class="mt-4">Pest Type Distribution</h3>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Pest Type</th>
+                                        <th class="text-end">Services</th>
+                                        <th class="text-end">Share (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['types']" t-as="row">
+                                        <td><span t-out="row['name']"/></td>
+                                        <td class="text-end"><span t-out="row['total']"/></td>
+                                        <td class="text-end"><span t-out="'%.1f' % row['share']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted small"
+                               t-if="data['quality']['unclassified']">
+                                Pest services without a pest type:
+                                <span t-out="data['quality']['unclassified']"/> -
+                                they stay outside the distribution above.
+                            </p>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                            <h3 class="mt-4">Customer Recurrence</h3>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr>
+                                        <td>Customers served</td>
+                                        <td class="text-end"><span t-out="data['recurrence']['customers']"/></td>
+                                    </tr>
+                                    <tr t-if="data['recurrence']['without_partner']">
+                                        <td>Services without a customer</td>
+                                        <td class="text-end"><span t-out="data['recurrence']['without_partner']"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Customers with more than one service</td>
+                                        <td class="text-end"><span t-out="data['recurrence']['repeat_customers']"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Repeat rate</td>
+                                        <td class="text-end"><span t-out="'%.1f' % data['recurrence']['repeat_rate']"/>%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Returning customers (history before the period)</td>
+                                        <td class="text-end"><span t-out="data['recurrence']['returning_customers']"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>New customers</td>
+                                        <td class="text-end"><span t-out="data['recurrence']['new_customers']"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Average days between services</td>
+                                        <td class="text-end"><span t-out="data['recurrence']['avg_gap_days']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted small"
+                               t-if="data['recurrence']['without_partner']">
+                                Services without a customer are included in the service
+                                total but excluded from customer metrics.
+                            </p>
+
+                            <table t-if="data['recurrence']['top_partners']"
+                                   class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>District</th>
+                                        <th class="text-end">Services</th>
+                                        <th class="text-end">Months</th>
+                                        <th class="text-end">Avg. Gap (days)</th>
+                                        <th>New</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['recurrence']['top_partners']" t-as="row">
+                                        <td><span t-out="row['name']"/></td>
+                                        <td><span t-out="row['district']"/></td>
+                                        <td class="text-end"><span t-out="row['services']"/></td>
+                                        <td class="text-end"><span t-out="row['months']"/></td>
+                                        <td class="text-end"><span t-out="row['avg_gap']"/></td>
+                                        <td><span t-out="'No' if row['returning'] else 'Yes'"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                            <h3 class="mt-4">Pesticide Consumption</h3>
+                            <table t-if="data['pesticides']['products']"
+                                   class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Unit</th>
+                                        <th class="text-end">Quantity</th>
+                                        <th class="text-end">Lines</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['pesticides']['products']" t-as="row">
+                                        <td><span t-out="row['name']"/></td>
+                                        <td><span t-out="row['uom']"/></td>
+                                        <td class="text-end"><span t-out="row['qty']"/></td>
+                                        <td class="text-end"><span t-out="row['lines']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted small" t-if="not data['pesticides']['products']">
+                                No pesticide line in the selected period.
+                            </p>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                            <h3 class="mt-4">Data Quality</h3>
+                            <table class="table table-sm">
+                                <tbody>
+                                    <tr>
+                                        <td>Pest services without a pest type</td>
+                                        <td class="text-end"><span t-out="data['quality']['unclassified']"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Pest services without a pesticide line</td>
+                                        <td class="text-end"><span t-out="data['quality']['without_pesticide']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p class="text-muted small">
+                            Printed by <span t-out="wizard.create_uid.name"/>
+                            on <span t-out="wizard.create_date.strftime('%d.%m.%Y %H:%M')"/>.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>
