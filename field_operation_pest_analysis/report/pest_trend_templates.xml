@@ -92,6 +92,10 @@
                                         <td>Customers served</td>
                                         <td class="text-end"><span t-out="data['recurrence']['customers']"/></td>
                                     </tr>
+                                    <tr t-if="data['recurrence']['without_partner']">
+                                        <td>Services without a customer</td>
+                                        <td class="text-end"><span t-out="data['recurrence']['without_partner']"/></td>
+                                    </tr>
                                     <tr>
                                         <td>Customers with more than one service</td>
                                         <td class="text-end"><span t-out="data['recurrence']['repeat_customers']"/></td>
@@ -114,6 +118,11 @@
                                     </tr>
                                 </tbody>
                             </table>
+                            <p class="text-muted small"
+                               t-if="data['recurrence']['without_partner']">
+                                Services without a customer are included in the service
+                                total but excluded from customer metrics.
+                            </p>
 
                             <table t-if="data['recurrence']['top_partners']"
                                    class="table table-sm table-bordered">

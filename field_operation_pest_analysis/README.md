@@ -72,7 +72,7 @@ ancak form dışı (RPC, portal, import) akışlar da etkilenir.
     odoo-bin -d <db> -u field_operation_pest_analysis --test-enable \
         --test-tags /field_operation_pest_analysis --stop-after-init
 
-Python suite'i 17 test içerir. Aynı veritabanında, modül güncellemesi ayrı
+Python suite'i 18 test içerir. Aynı veritabanında, modül güncellemesi ayrı
 çalıştırıldıktan sonra üç HOOT testi de çalıştırılır:
 
     odoo-bin -d <db> --test-enable \

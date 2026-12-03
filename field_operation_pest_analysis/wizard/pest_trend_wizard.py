@@ -205,12 +205,10 @@ class FieldOperationPestTrendWizard(models.TransientModel):
             if key in keys and pest_type:
                 type_counts[pest_type.id][key] += count
 
-        type_totals = {}
-        for pest_type, count in operation_model._read_group(
-            domain, ["pest_type_ids"], ["__count"]
-        ):
-            if pest_type:
-                type_totals[pest_type.id] = count
+        type_totals = {
+            pest_type_id: sum(period_counts.values())
+            for pest_type_id, period_counts in type_counts.items()
+        }
         typed_total = sum(type_totals.values())
 
         rows = []
@@ -235,31 +233,35 @@ class FieldOperationPestTrendWizard(models.TransientModel):
     def _get_recurrence(self, domain):
         """Customer recurrence inside the period and history before it."""
         operation_model = self.env["field.operation"]
-        operations = operation_model.search(domain, order="partner_id, report_date, id")
         partner_counts = defaultdict(int)
         partner_days = defaultdict(set)
-        for operation in operations:
-            partner_id = operation.partner_id.id
-            if not partner_id:
+        without_partner = 0
+        for partner, day, count in operation_model._read_group(
+            domain, ["partner_id", "report_date:day"], ["__count"]
+        ):
+            if not partner:
+                without_partner += count
                 continue
-            partner_counts[partner_id] += 1
-            if operation.report_date:
-                partner_days[partner_id].add(operation.report_date)
+            partner_counts[partner.id] += count
+            if day:
+                partner_days[partner.id].add(day)
 
         customer_ids = list(partner_counts)
         returning_ids = set()
         if customer_ids:
             # Cancelled visits do not create a history: a customer whose only
             # earlier visit was cancelled is reported as new.
-            history = operation_model.search(
+            history = operation_model._read_group(
                 [
                     ("service_type_id.type", "=", "pest"),
                     ("status", "!=", "cancel"),
                     ("partner_id", "in", customer_ids),
                     ("report_date", "<", self.date_from),
-                ]
+                ],
+                ["partner_id"],
+                ["__count"],
             )
-            returning_ids = set(history.partner_id.ids)
+            returning_ids = {partner.id for partner, _count in history if partner}
 
         gaps = []
         for days in partner_days.values():
@@ -271,6 +273,7 @@ class FieldOperationPestTrendWizard(models.TransientModel):
         returning_customers = len(returning_ids.intersection(customer_ids))
         return {
             "customers": customers,
+            "without_partner": without_partner,
             "repeat_customers": repeat_customers,
             "repeat_rate": round(100.0 * repeat_customers / customers, 1)
             if customers

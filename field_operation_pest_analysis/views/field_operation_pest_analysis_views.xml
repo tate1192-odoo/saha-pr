@@ -8,7 +8,7 @@
         <field name="model">field.operation</field>
         <field name="priority" eval="30"/>
         <field name="arch" type="xml">
-            <pivot string="Pest Control Analysis" sample="1" display_quantity="1">
+            <pivot string="Pest Control Analysis" sample="0" display_quantity="1">
                 <field name="pest_type_ids" type="row"/>
                 <field name="report_date" type="col" interval="month"/>
                 <field name="pesticide_line_count" type="measure"/>
@@ -21,7 +21,7 @@
         <field name="model">field.operation</field>
         <field name="priority" eval="30"/>
         <field name="arch" type="xml">
-            <graph string="Pest Control Analysis" type="bar" sample="1">
+            <graph string="Pest Control Analysis" type="bar" sample="0">
                 <field name="report_date" interval="month"/>
                 <field name="pest_type_ids"/>
             </graph>
@@ -214,7 +214,7 @@
         <field name="name">field.operation.pesticide.analysis.pivot</field>
         <field name="model">field.operation.pesticide</field>
         <field name="arch" type="xml">
-            <pivot string="Pesticide Consumption" sample="1" js_class="pest_pesticide_pivot">
+            <pivot string="Pesticide Consumption" sample="0" js_class="pest_pesticide_pivot">
                 <field name="product_id" type="row"/>
                 <field name="product_uom" type="row"/>
                 <field name="report_date" type="col" interval="month"/>
@@ -227,7 +227,7 @@
         <field name="name">field.operation.pesticide.analysis.graph</field>
         <field name="model">field.operation.pesticide</field>
         <field name="arch" type="xml">
-            <graph string="Pesticide Consumption" type="bar" sample="1">
+            <graph string="Pesticide Consumption" type="bar" sample="0">
                 <field name="report_date" interval="month"/>
                 <field name="product_id"/>
                 <field name="product_uom"/>

@@ -408,6 +408,18 @@ class TestPestTrendAnalysis(TransactionCase):
             context["graph_groupbys"],
             ["report_date:month", "product_id", "product_uom"],
         )
+        for view_xmlid in (
+            "view_field_operation_pest_pivot",
+            "view_field_operation_pest_graph",
+            "view_field_operation_pesticide_analysis_pivot",
+            "view_field_operation_pesticide_analysis_graph",
+        ):
+            view = self.env.ref(f"field_operation_pest_analysis.{view_xmlid}")
+            self.assertEqual(
+                etree.fromstring(view.arch).get("sample"),
+                "0",
+                f"{view_xmlid} must not show synthetic sample data",
+            )
 
     def test_16_pest_views_do_not_replace_core_defaults(self):
         view_model = self.env["ir.ui.view"]
@@ -442,3 +454,15 @@ class TestPestTrendAnalysis(TransactionCase):
             {view.view_mode: view.view_id for view in action.view_ids},
             expected,
         )
+
+    def test_18_services_without_partner_are_reported_separately(self):
+        self._operation(
+            start_date="2026-10-10 08:00:00",
+            partner_id=False,
+        )
+        data = self._wizard(date(2026, 10, 1), date(2026, 10, 31))._get_trend_data()
+        recurrence = data["recurrence"]
+        self.assertEqual(data["totals"]["services"], 1)
+        self.assertEqual(recurrence["customers"], 0)
+        self.assertEqual(recurrence["without_partner"], 1)
+        self.assertEqual(recurrence["top_partners"], [])
