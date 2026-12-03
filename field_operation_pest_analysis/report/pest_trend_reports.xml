@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_pest_trend" model="report.paperformat">
+        <field name="name">Pest Control Trend Report</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">15</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_spacing">10</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_pest_trend" model="ir.actions.report">
+        <field name="name">Pest Control Trend Report</field>
+        <field name="model">field.operation.pest.trend.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">field_operation_pest_analysis.pest_trend_report</field>
+        <field name="report_file">field_operation_pest_analysis.pest_trend_report</field>
+        <field name="paperformat_id" ref="paperformat_pest_trend"/>
+        <field name="print_report_name">'Pest Control Trend Report - %s' % (object.date_from)</field>
+    </record>
+
+</odoo>

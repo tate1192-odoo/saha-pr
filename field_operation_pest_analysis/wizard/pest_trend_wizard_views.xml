@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_field_operation_pest_trend_wizard_form" model="ir.ui.view">
+        <field name="name">field.operation.pest.trend.wizard.form</field>
+        <field name="model">field.operation.pest.trend.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Pest Control Trend Report">
+                <group>
+                    <group name="period">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="group_by"/>
+                    </group>
+                    <group name="filters">
+                        <field name="team_ids" widget="many2many_tags"/>
+                        <field name="pest_type_ids" widget="many2many_tags"
+                               options="{'color_field': 'color'}"/>
+                        <field name="include_cancelled"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="operation_count"/>
+                    <field name="unclassified_count"/>
+                </group>
+                <div class="alert alert-warning" role="alert"
+                     invisible="unclassified_count == 0">
+                    Some pest services of the period have no pest type. They are
+                    counted in the service total but cannot appear in the pest
+                    type breakdown; the “Pest Data Quality” screen lists them.
+                </div>
+                <footer>
+                    <button name="action_print_pdf" type="object"
+                            string="Print PDF" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_trend_wizard" model="ir.actions.act_window">
+        <field name="name">Pest Trend Report</field>
+        <field name="res_model">field.operation.pest.trend.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

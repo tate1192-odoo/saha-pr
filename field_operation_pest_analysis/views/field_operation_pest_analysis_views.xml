@@ -1,0 +1,377 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Pest control analysis on the operation. The pest layer owns its own
+         pivot and graph because the core screens analyse every service type. -->
+    <record id="view_field_operation_pest_pivot" model="ir.ui.view">
+        <field name="name">field.operation.pest.pivot</field>
+        <field name="model">field.operation</field>
+        <field name="priority" eval="30"/>
+        <field name="arch" type="xml">
+            <pivot string="Pest Control Analysis" sample="1" display_quantity="1">
+                <field name="pest_type_ids" type="row"/>
+                <field name="report_date" type="col" interval="month"/>
+                <field name="pesticide_line_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_graph" model="ir.ui.view">
+        <field name="name">field.operation.pest.graph</field>
+        <field name="model">field.operation</field>
+        <field name="priority" eval="30"/>
+        <field name="arch" type="xml">
+            <graph string="Pest Control Analysis" type="bar" sample="1">
+                <field name="report_date" interval="month"/>
+                <field name="pest_type_ids"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_analysis_list" model="ir.ui.view">
+        <field name="name">field.operation.pest.analysis.list</field>
+        <field name="model">field.operation</field>
+        <field name="arch" type="xml">
+            <list string="Pest Services" create="0" edit="0" delete="0">
+                <field name="report_date"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="district_id"/>
+                <field name="team_id"/>
+                <field name="pest_type_ids" widget="many2many_tags"
+                       options="{'color_field': 'color'}"/>
+                <field name="pesticide_line_count" optional="show"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'done'"
+                       decoration-warning="status == 'progress'"
+                       decoration-muted="status == 'cancel'"/>
+                <field name="service_type_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_analysis_form" model="ir.ui.view">
+        <field name="name">field.operation.pest.analysis.form.readonly</field>
+        <field name="model">field.operation</field>
+        <field name="inherit_id" eval="False"/>
+        <field name="mode">primary</field>
+        <field name="priority" eval="30"/>
+        <field name="arch" type="xml">
+            <form string="Pest Service Analysis" create="0" edit="0" delete="0">
+                <header>
+                    <field name="status" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,planned,progress,done,cancel"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="subject"/>
+                            <field name="partner_id"/>
+                            <field name="district_id"/>
+                            <field name="team_id"/>
+                            <field name="service_type_id"/>
+                        </group>
+                        <group>
+                            <field name="report_date"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="pest_type_ids" widget="many2many_tags"/>
+                            <field name="pesticide_line_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Pesticide Lines" name="pesticide_lines">
+                            <field name="pesticide_ids">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="product_id"/>
+                                    <field name="product_uom"/>
+                                    <field name="product_qty"/>
+                                    <field name="used_equipment" optional="hide"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_analysis_search" model="ir.ui.view">
+        <field name="name">field.operation.pest.analysis.search</field>
+        <field name="model">field.operation</field>
+        <field name="arch" type="xml">
+            <search string="Pest Control Analysis">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="team_id"/>
+                <field name="pest_type_ids"/>
+                <field name="district_id"/>
+                <field name="report_date"/>
+                <filter name="filter_period" string="Period" date="report_date"/>
+                <separator/>
+                <filter name="filter_done" string="Done"
+                        domain="[('status', '=', 'done')]"/>
+                <filter name="filter_open" string="Open"
+                        domain="[('status', 'in', ('draft', 'planned', 'progress'))]"/>
+                <separator/>
+                <filter name="filter_unclassified" string="No Pest Type"
+                        domain="[('pest_type_ids', '=', False)]"/>
+                <filter name="filter_no_pesticide" string="No Pesticide"
+                        domain="[('pesticide_ids', '=', False)]"/>
+                <separator/>
+                <filter name="group_pest_type" string="Pest Type"
+                        context="{'group_by': 'pest_type_ids'}"/>
+                <filter name="group_month" string="Month"
+                        context="{'group_by': 'report_date:month'}"/>
+                <filter name="group_team" string="Team"
+                        context="{'group_by': 'team_id'}"/>
+                <filter name="group_district" string="District"
+                        context="{'group_by': 'district_id'}"/>
+                <filter name="group_partner" string="Customer"
+                        context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_analysis" model="ir.actions.act_window">
+        <field name="name">Pest Control Analysis</field>
+        <field name="res_model">field.operation</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="search_view_id" ref="view_field_operation_pest_analysis_search"/>
+        <field name="domain">[('service_type_id.type', '=', 'pest')]</field>
+        <field name="context">{'pivot_measures': ['pesticide_line_count', '__count__'],
+            'pivot_row_groupby': ['pest_type_ids'],
+            'pivot_column_groupby': ['report_date:month'],
+            'graph_measure': '__count__',
+            'graph_groupbys': ['report_date:month', 'pest_type_ids']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                No pest service in the selected period.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_analysis_view_list"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="0"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_field_operation_pest_analysis_list"/>
+        <field name="act_window_id" ref="action_field_operation_pest_analysis"/>
+    </record>
+
+    <record id="action_field_operation_pest_analysis_view_pivot"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_field_operation_pest_pivot"/>
+        <field name="act_window_id" ref="action_field_operation_pest_analysis"/>
+    </record>
+
+    <record id="action_field_operation_pest_analysis_view_graph"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_field_operation_pest_graph"/>
+        <field name="act_window_id" ref="action_field_operation_pest_analysis"/>
+    </record>
+
+    <record id="action_field_operation_pest_analysis_view_form"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_field_operation_pest_analysis_form"/>
+        <field name="act_window_id" ref="action_field_operation_pest_analysis"/>
+    </record>
+
+    <record id="action_field_operation_pest_analysis_quality" model="ir.actions.act_window">
+        <field name="name">Pest Data Quality</field>
+        <field name="res_model">field.operation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_field_operation_pest_analysis_search"/>
+        <field name="view_id" ref="view_field_operation_pest_analysis_list"/>
+        <field name="domain">[('service_type_id.type', '=', 'pest'),
+            '|', ('pest_type_ids', '=', False), ('pesticide_ids', '=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                Every pest service carries a pest type and a pesticide line.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_analysis_quality_view_form"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_field_operation_pest_analysis_form"/>
+        <field name="act_window_id" ref="action_field_operation_pest_analysis_quality"/>
+    </record>
+
+    <!-- Pesticide consumption: the line model is analysed on its own so the
+         quantities are not multiplied by the number of service lines. -->
+    <record id="view_field_operation_pesticide_analysis_pivot" model="ir.ui.view">
+        <field name="name">field.operation.pesticide.analysis.pivot</field>
+        <field name="model">field.operation.pesticide</field>
+        <field name="arch" type="xml">
+            <pivot string="Pesticide Consumption" sample="1" js_class="pest_pesticide_pivot">
+                <field name="product_id" type="row"/>
+                <field name="product_uom" type="row"/>
+                <field name="report_date" type="col" interval="month"/>
+                <field name="product_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pesticide_analysis_graph" model="ir.ui.view">
+        <field name="name">field.operation.pesticide.analysis.graph</field>
+        <field name="model">field.operation.pesticide</field>
+        <field name="arch" type="xml">
+            <graph string="Pesticide Consumption" type="bar" sample="1">
+                <field name="report_date" interval="month"/>
+                <field name="product_id"/>
+                <field name="product_uom"/>
+                <field name="product_qty" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pesticide_analysis_list" model="ir.ui.view">
+        <field name="name">field.operation.pesticide.analysis.list</field>
+        <field name="model">field.operation.pesticide</field>
+        <field name="arch" type="xml">
+            <list string="Pesticide Lines" create="0" edit="0" delete="0">
+                <field name="report_date"/>
+                <field name="operation_id"/>
+                <field name="product_id"/>
+                <field name="product_uom"/>
+                <field name="product_qty"/>
+                <field name="used_equipment" optional="hide"/>
+                <field name="team_id" optional="show"/>
+                <field name="customer_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pesticide_analysis_form" model="ir.ui.view">
+        <field name="name">field.operation.pesticide.analysis.form.readonly</field>
+        <field name="model">field.operation.pesticide</field>
+        <field name="arch" type="xml">
+            <form string="Pesticide Line" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="report_date"/>
+                        <field name="operation_id"/>
+                        <field name="product_id"/>
+                        <field name="product_uom"/>
+                        <field name="product_qty"/>
+                        <field name="used_equipment"/>
+                        <field name="team_id"/>
+                        <field name="customer_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pesticide_analysis_search" model="ir.ui.view">
+        <field name="name">field.operation.pesticide.analysis.search</field>
+        <field name="model">field.operation.pesticide</field>
+        <field name="arch" type="xml">
+            <search string="Pesticide Consumption">
+                <field name="product_id"/>
+                <field name="operation_id"/>
+                <field name="customer_id"/>
+                <field name="team_id"/>
+                <field name="report_date"/>
+                <filter name="filter_period" string="Period" date="report_date"/>
+                <separator/>
+                <filter name="group_product" string="Product"
+                        context="{'group_by': 'product_id'}"/>
+                <filter name="group_month" string="Month"
+                        context="{'group_by': 'report_date:month'}"/>
+                <filter name="group_team" string="Team"
+                        context="{'group_by': 'team_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pesticide_analysis" model="ir.actions.act_window">
+        <field name="name">Pesticide Consumption</field>
+        <field name="res_model">field.operation.pesticide</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="search_view_id" ref="view_field_operation_pesticide_analysis_search"/>
+        <field name="domain">[('operation_id.service_type_id.type', '=', 'pest')]</field>
+        <field name="context">{'pivot_measures': ['product_qty'],
+            'pivot_row_groupby': ['product_id', 'product_uom'],
+            'pivot_column_groupby': ['report_date:month'],
+            'graph_measure': 'product_qty',
+            'graph_groupbys': ['report_date:month', 'product_id', 'product_uom']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                No pesticide line in the selected period.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pesticide_analysis_view_list"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="0"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_field_operation_pesticide_analysis_list"/>
+        <field name="act_window_id" ref="action_field_operation_pesticide_analysis"/>
+    </record>
+
+    <record id="action_field_operation_pesticide_analysis_view_pivot"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_field_operation_pesticide_analysis_pivot"/>
+        <field name="act_window_id" ref="action_field_operation_pesticide_analysis"/>
+    </record>
+
+    <record id="action_field_operation_pesticide_analysis_view_graph"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_field_operation_pesticide_analysis_graph"/>
+        <field name="act_window_id" ref="action_field_operation_pesticide_analysis"/>
+    </record>
+
+    <record id="action_field_operation_pesticide_analysis_view_form"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_field_operation_pesticide_analysis_form"/>
+        <field name="act_window_id" ref="action_field_operation_pesticide_analysis"/>
+    </record>
+
+    <menuitem id="menu_field_operation_pest_analysis"
+              name="Pest Control Analysis"
+              parent="field_operation.menu_field_operation_reports"
+              action="action_field_operation_pest_analysis"
+              groups="field_operation.service_group_all"
+              sequence="40"/>
+
+    <menuitem id="menu_field_operation_pesticide_analysis"
+              name="Pesticide Consumption"
+              parent="field_operation.menu_field_operation_reports"
+              action="action_field_operation_pesticide_analysis"
+              groups="field_operation.service_group_all"
+              sequence="41"/>
+
+    <menuitem id="menu_field_operation_pest_trend_report"
+              name="Pest Trend Report"
+              parent="field_operation.menu_field_operation_reports"
+              action="action_field_operation_pest_trend_wizard"
+              groups="field_operation.service_group_all"
+              sequence="42"/>
+
+    <menuitem id="menu_field_operation_pest_quality"
+              name="Pest Data Quality"
+              parent="field_operation.menu_field_operation_reports"
+              action="action_field_operation_pest_analysis_quality"
+              groups="field_operation.service_group_manager"
+              sequence="43"/>
+
+</odoo>

@@ -15,6 +15,7 @@ Lisans: AGPL-3 · Yazar: Softteknik Bilişim · Kod ve docstring İngilizce, dok
 | `field_operation_forms_ext` | Servis formuna harita/konum kısayolları: `service_latitude`/`service_longitude`, adresten haritada açma ve `geo_localize` ile adres konumlandırma (yeni model yok) |
 | `field_operation_pest_common` | Operation ve forms pest akışlarının ortak zararlı türü kataloğu, servis tipi ve biyosidal ürün/şirket metadata'sı |
 | `field_operation_pest` | Operation pest detayları ve pesticide satırları (BIO- serisi), operation PDF'i |
+| `field_operation_pest_analysis` | Salt-okunur pest trend analizi: servis/tür pivot ve graph'ları, UoM-aware ilaç tüketimi, veri kalitesi ve dönemsel PDF raporu |
 | `field_operation_forms_pest` | Bağımsız form pest satırları (BIO-F- serisi), biyosidal form alanları ve stok sevkiyatı |
 | `field_operation_disinfect_common` | Operation ve forms dezenfeksiyon akışlarının ortak ürün kataloğu, servis tipi ve şirket metadata'sı |
 | `field_operation_disinfect` | Operation dezenfeksiyon satırları (DIS- serisi), PH/CL ölçümleri ve operation PDF'i |
