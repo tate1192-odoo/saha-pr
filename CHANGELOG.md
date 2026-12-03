@@ -5,6 +5,19 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_pest_analysis: 19.0.1.0.0] — 2026-12-03 — 997e893
+
+### PR review revizyonu
+
+- Recurrence ve geçmiş sorguları `_read_group` ile toplandı; tüm operasyon
+  kayıtlarını Python'a alma kaldırıldı.
+- Müşterisiz servisler `without_partner` sayacı ve PDF dipnotuyla ayrıldı.
+- Analiz pivot/graph'larında sentetik sample verisi kapatıldı.
+- Pest türü toplamları dönem `_read_group` sonucundan türetildi.
+- Boş müşteri ve örnek veri davranışı için regresyon kapsamı genişletildi.
+
+**Doğrulama:** `pest_analysis_pr_review2`: `0 failed, 0 error(s) of 18 tests`.
+
 ## [field_operation_pest_analysis: 19.0.1.0.0] — 2026-12-03 — 08a1956
 
 ### Pest trend analizi repoya alındı
