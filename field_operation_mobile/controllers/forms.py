@@ -59,6 +59,19 @@ def schema_type(schema, name):
     return None
 
 
+def lines_spec_for(service_type):
+    """The line spec only when its addon is installed in this database.
+
+    A database can serve a ``pest`` service type without the
+    ``field_operation_forms_pest`` addon (the customer never installed it); the
+    form then has no line block at all instead of a KeyError.
+    """
+    spec = TYPE_LINES.get(service_type)
+    if not spec or spec["model"] not in request.env:
+        return None
+    return spec
+
+
 def _line_values(form, lines_spec):
     schema = field_schema(lines_spec["model"], lines_spec["fields"])
     lines = form[lines_spec["field"]]
@@ -84,7 +97,7 @@ def _form_payload(form):
         "values": _shape(form, schema),
         "lines": None,
     }
-    lines_spec = TYPE_LINES.get(service_type)
+    lines_spec = lines_spec_for(service_type)
     if lines_spec:
         payload["lines"] = _line_values(form, lines_spec)
     return payload
@@ -171,7 +184,7 @@ class FieldOperationMobileForms(http.Controller):
             else:
                 values[name] = value
 
-        lines_spec = TYPE_LINES.get(service_type)
+        lines_spec = lines_spec_for(service_type)
         if lines_spec and isinstance(body.get("lines"), list):
             line_schema = field_schema(lines_spec["model"], lines_spec["fields"])
             line_allowed = set(_writable(line_schema))
