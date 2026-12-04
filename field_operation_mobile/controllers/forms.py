@@ -62,7 +62,11 @@ def schema_type(schema, name):
 def _line_values(form, lines_spec):
     schema = field_schema(lines_spec["model"], lines_spec["fields"])
     lines = form[lines_spec["field"]]
-    return {"fields": schema, "records": [_shape(line, schema) for line in lines]}
+    return {
+        "field": lines_spec["field"],
+        "fields": schema,
+        "records": [_shape(line, schema) for line in lines],
+    }
 
 
 def _form_payload(form):

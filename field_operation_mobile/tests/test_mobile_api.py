@@ -305,6 +305,7 @@ class TestFieldOperationMobileFormFlow(MobileApiCase):
         self.assertEqual(payload["status"], "new")
         self.assertFalse(payload["signed"])
         self.assertIn("solution", [field["name"] for field in payload["fields"]])
+        self.assertIsNone(payload["lines"])
 
     def test_worker_fills_and_completes_the_form(self):
         token = self._token()
