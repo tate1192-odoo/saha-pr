@@ -104,6 +104,15 @@ TYPE_LINES = {
 #: transitions, the reference and the job link belong to the office.
 SYSTEM_FIELDS = {"status", "name", "signed", "operation_id"}
 
+#: Models the app may search by name (combo boxes in a form line). Anything
+#: else stays unsearchable, so the endpoint cannot be used to enumerate users,
+#: partners or other records.
+LOOKUP_MODELS = {
+    "product.product": "name",
+    "field.disinfect.product": "name",
+    "field.operation.pest.type": "name",
+}
+
 SIGNATURE_FIELDS = {
     "customer": ("customer_signature", "customer_signed_by"),
     "staff": ("staff_signature", "staff_signed_by"),
@@ -140,6 +149,36 @@ def service_type_of(form):
 
 
 class FieldOperationMobileMeta(http.Controller):
+    @http.route(
+        API_PREFIX + "/meta/lookup",
+        type="http",
+        auth="none",
+        methods=["GET"],
+        csrf=False,
+        save_session=False,
+    )
+    @require_token
+    def lookup(self, user, **kwargs):
+        """Name search for the whitelisted models only."""
+        model = (kwargs.get("model") or "").strip()
+        if model not in LOOKUP_MODELS or model not in request.env:
+            # Not whitelisted, or the addon behind it is not installed here.
+            return ok_response({"records": []})
+        term = (kwargs.get("q") or "").strip()
+        try:
+            limit = min(max(int(kwargs.get("limit") or 20), 1), 50)
+        except (TypeError, ValueError):
+            limit = 20
+        domain = [("name", "ilike", term)] if term else []
+        records = request.env[model].search(domain, limit=limit)
+        return ok_response(
+            {
+                "records": [
+                    {"id": record.id, "name": record.display_name} for record in records
+                ]
+            }
+        )
+
     @http.route(
         API_PREFIX + "/meta/jobs",
         type="http",

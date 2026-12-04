@@ -275,6 +275,17 @@ class TestFieldOperationMobileMeta(MobileApiCase):
         names = [field["name"] for field in payload["fields"]]
         self.assertIn("service_price", names)
 
+    def test_lookup_only_answers_whitelisted_models(self):
+        response = self._get(API + "/meta/lookup?model=res.users&q=a", self._token())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["data"]["records"], [])
+
+        response = self._get(
+            API + "/meta/lookup?model=product.product&q=", self._token()
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("records", response.json()["data"])
+
     def test_form_schema_matches_the_installed_extensions(self):
         payload = self._get(API + "/meta/forms", self._token()).json()["data"]
         names = [field["name"] for field in payload["fields"]]
