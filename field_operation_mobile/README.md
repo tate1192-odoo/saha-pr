@@ -15,6 +15,14 @@ form/foto uçları buradan açılır.
 | GET | `/api/mobile/v1/jobs` | atanmış işler; `page`, `page_size`, `status` |
 | GET | `/api/mobile/v1/jobs/<id>` | iş detayı |
 | POST | `/api/mobile/v1/jobs/<id>/status` | `progress` veya `done` |
+| GET | `/api/mobile/v1/jobs/<id>/forms` | işin formları |
+| GET | `/api/mobile/v1/forms/<id>` | form şeması + değerler + satırlar |
+| POST | `/api/mobile/v1/forms/<id>` | beyaz listedeki alanları ve satırları kaydet |
+| POST | `/api/mobile/v1/forms/<id>/signature` | müşteri/personel imzası (base64 PNG) |
+| POST | `/api/mobile/v1/forms/<id>/complete` | new → completed (imzalar tamamsa) |
+| GET | `/api/mobile/v1/meta/jobs` | kullanıcının görebildiği iş alanları |
+| GET | `/api/mobile/v1/meta/forms?type=<t>` | form + hizmet tipi alan şeması |
+| GET | `/api/mobile/v1/meta/service-types` | kurulu form eklentileri |
 
 Kimlik doğrulama: `Authorization: Bearer <access_token>`.
 
@@ -45,7 +53,18 @@ odoo-bin -c odoo.conf -d <db> -u field_operation_mobile \
   --test-enable --test-tags=/field_operation_mobile --stop-after-init
 ```
 
+## Görünürlük
+
+Alan listesi iki katmandan geçer: modüldeki beyaz liste (hangi alan hiç
+konuşulabilir) ve Odoo grubu (`fields_get` kullanıcının göremediği alanı hiç
+döndürmez). Müşteri fiyatı saha personeline göstermek isterse Odoo'da o
+kullanıcıya yetkiyi verir; API kodu değişmez, `sudo` ile grup atlanmaz.
+
+Durum (`status`), referans ve iş bağlantısı genel kaydetme ucundan yazılamaz;
+durum yalnızca `complete` ucuyla `new → completed` olarak ilerler. Formu kapatmak
+(`done`) ve iptal ofis yetkisidir.
+
 ## Sıradaki adım
 
-Form şeması (`GET /forms/<model>/schema`), form gönderimi (`POST /forms`),
-foto/ek yükleme ve çevrimdışı kuyruk için idempotency anahtarı.
+Foto/ek yükleme, çevrimdışı kuyruk için idempotency anahtarı ve hizmet tipi
+satırlarının (pest/disinfect/grease_duct) uçtan uca testi.

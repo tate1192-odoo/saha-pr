@@ -8,6 +8,7 @@
     "license": "AGPL-3",
     "depends": [
         "field_operation",
+        "field_operation_forms",
         "hr",
     ],
     "data": [

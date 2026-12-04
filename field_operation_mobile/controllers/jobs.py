@@ -45,7 +45,9 @@ def _brief(operation):
         "customer": {
             "id": partner.id,
             "name": _clean(partner.display_name),
-            "phone": _clean(partner.phone or partner.mobile),
+            # ``mobile`` is gone in 19.0; keep the fallback out of the payload
+            # path so a partner without a phone cannot break the list.
+            "phone": _clean(partner.phone or getattr(partner, "mobile", "")),
             "address": _clean(partner.contact_address),
         }
         if partner
