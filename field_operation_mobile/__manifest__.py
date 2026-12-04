@@ -1,0 +1,18 @@
+{
+    "name": "Field Operation Mobile",
+    "version": "19.0.1.0.0",
+    "category": "Services/Field Service",
+    "summary": "Mobile API for the field operation app",
+    "author": "Softteknik Bilişim",
+    "website": "https://softteknik.com",
+    "license": "AGPL-3",
+    "depends": [
+        "field_operation",
+        "hr",
+    ],
+    "data": [
+        "security/ir.model.access.csv",
+    ],
+    "installable": True,
+    "application": False,
+}
