@@ -5,9 +5,11 @@ from odoo.tools import html2plaintext
 from .common import (
     API_PREFIX,
     access_error,
+    conflict_error,
     employee_of,
     error_response,
     get_body,
+    idempotent,
     ok_response,
     require_token,
 )
@@ -43,6 +45,8 @@ def _brief(operation):
         "status": operation.status or "draft",
         "start": _iso(operation.start_date),
         "end": _iso(operation.end_date),
+        # Lets an offline client send X-Expected-Write-Date on its next write.
+        "write_date": _iso(operation.write_date),
         "customer": {
             "id": partner.id,
             "name": _clean(partner.display_name),
@@ -169,6 +173,7 @@ class FieldOperationMobileJobs(http.Controller):
         save_session=False,
     )
     @require_token
+    @idempotent
     def job_status(self, user, job_id, **kwargs):
         denied = access_error(OPERATION, "İş durumu")
         if denied:
@@ -187,6 +192,9 @@ class FieldOperationMobileJobs(http.Controller):
             return error_response("NOT_FOUND", "İş kaydı bulunamadı.", status=404)
         if not operation.has_access("read"):
             return error_response("FORBIDDEN", "Bu işe erişim yok.", status=403)
+        conflict = conflict_error(operation, "İş", lambda: _brief(operation), body=body)
+        if conflict:
+            return conflict
         # A closed job is history: say so before the write rule turns it into a
         # bare 403, which reads like a permissions bug.
         if operation.status in ("done", "cancel"):

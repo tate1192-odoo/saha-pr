@@ -1,8 +1,8 @@
 # Field Operation Mobile
 
 Saha mobil uygulaması (`tate1192/saha-mobile-app`) için token tabanlı JSON API.
-Odoo 19 uçları `/api/mobile/v1` altında; iş kaydı, oturum ve (sonraki adımda)
-form/foto uçları buradan açılır.
+Odoo 19 uçları `/api/mobile/v1` altında; oturum, iş kaydı ve şema güdümlü
+form uçları buradan açılır. Foto/konum uçları henüz yok.
 
 ## Uçlar
 
@@ -40,6 +40,31 @@ Kimlik doğrulama: `Authorization: Bearer <access_token>`.
   (`request.update_env(user=user)`), böylece saha personeli yalnızca kendi
   işlerini okur/yazar. API'nin kendi domain filtresi bunu daraltır, genişletmez.
 
+## Çevrimdışı yazmalar: idempotency ve çakışma
+
+İstemci kuyruktaki her yazmayı benzersiz bir `X-Client-Request-Id` ile gönderir.
+Sunucu yazmayı işleyip cevap kaybolduğunda yapılan tekrar **aynı anahtarı**
+taşır; `field.operation.mobile.request` tablosunda `(user_id, request_key)`
+tekil olduğundan ikinci istek yazmayı tekrar çalıştırmaz, saklanan ilk `data`
+cevabını döner.
+
+- Yalnızca **başarılı POST yazma** yanıtları önbelleğe alınır; 4xx/5xx/HTML
+  yanıtlar kaydedilmez (gerçekten yeniden denenmelidir).
+- `@idempotent` yalnızca dört yazma ucunda (`jobs/<id>/status`, `forms/<id>`,
+  `forms/<id>/signature`, `forms/<id>/complete`); okuma ve auth uçları asla
+  önbelleğe alınmaz. Anahtar kullanıcıya bağlıdır: ortak cihazda bir
+  personelin anahtarı başkasının cevabını döndürmez.
+- Kayıtlar günlük `ir.cron` ile 30 günde bir temizlenir
+  (`field.operation.mobile.request.purge()`).
+
+İş/form yanıtlarında `write_date` (naive UTC, `YYYY-MM-DD HH:MM:SS`) döner.
+İstemci bu değeri bir sonraki yazmada `X-Expected-Write-Date` başlığıyla ya da
+gövdedeki `expected_write_date` alanıyla geri gönderebilir. Kayıt o arada
+(ofis tarafından) değişmişse **409 `CONFLICT`** döner ve `error.details`
+içinde `write_date` ile güncel kayıt (`current`) bulunur; istemci yenileyip
+kullanıcıya sorabilir. Başlık/alan gönderilmezse davranış eskisi gibi sürer
+(eski mobil sürümlerle uyumlu).
+
 ## Kurulum
 
 ```bash
@@ -66,5 +91,6 @@ durum yalnızca `complete` ucuyla `new → completed` olarak ilerler. Formu kapa
 
 ## Sıradaki adım
 
-Foto/ek yükleme, çevrimdışı kuyruk için idempotency anahtarı ve hizmet tipi
-satırlarının (pest/disinfect/grease_duct) uçtan uca testi.
+Foto/ek yükleme (`/media`), konum (`/gps/ping`) ve hizmet tipi satırlarının
+(pest/disinfect/grease_duct) uçtan uca testi. İstemcinin `write_date`'i saklayıp
+`X-Expected-Write-Date` göndermesi de ayrı bir mobil PR.

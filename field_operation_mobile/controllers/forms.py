@@ -1,15 +1,17 @@
 import base64
 import binascii
 
-from odoo import http
+from odoo import fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
 from .common import (
     API_PREFIX,
     access_error,
+    conflict_error,
     error_response,
     get_body,
+    idempotent,
     ok_response,
     require_token,
 )
@@ -25,6 +27,10 @@ from .meta import (
 
 FORMS = "field.operation.forms"
 MAX_SIGNATURE_BYTES = 2 * 1024 * 1024
+
+
+def _iso(value):
+    return fields.Datetime.to_string(value) if value else None
 
 
 def _shape(record, schema):
@@ -103,11 +109,53 @@ def _form_payload(form):
         "fields": schema,
         "values": _shape(form, schema),
         "lines": None,
+        # Lets an offline client send X-Expected-Write-Date on its next write.
+        "write_date": _iso(form.write_date),
     }
     lines_spec = lines_spec_for(service_type)
     if lines_spec:
         payload["lines"] = _line_values(form, lines_spec)
     return payload
+
+
+def _save_values(form, body):
+    """Translate the client payload into an ORM write dict.
+
+    Kept out of the controller so the write path stays readable and the
+    whitelist/line handling can be reviewed on its own.
+    """
+    service_type = service_type_of(form)
+    schema = field_schema(FORMS, FORM_FIELDS + TYPE_FIELDS.get(service_type, []))
+    allowed = set(_writable(schema))
+    values = {}
+    for name, value in (body.get("values") or {}).items():
+        if name not in allowed:
+            continue
+        if isinstance(value, dict) and "id" in value:
+            values[name] = value["id"]
+        elif isinstance(value, list) and schema_type(schema, name) == "many2many":
+            ids = [item["id"] if isinstance(item, dict) else item for item in value]
+            values[name] = [(6, 0, ids)]
+        else:
+            values[name] = value
+
+    lines_spec = lines_spec_for(service_type)
+    if lines_spec and isinstance(body.get("lines"), list):
+        line_schema = field_schema(lines_spec["model"], lines_spec["fields"])
+        line_allowed = set(_writable(line_schema))
+        commands = [(5, 0, 0)]
+        for item in body["lines"]:
+            if not isinstance(item, dict):
+                continue
+            line_values = {}
+            for name, value in item.items():
+                if name not in line_allowed:
+                    continue
+                line_values[name] = value["id"] if isinstance(value, dict) else value
+            if line_values:
+                commands.append((0, 0, line_values))
+        values[lines_spec["field"]] = commands
+    return values
 
 
 class FieldOperationMobileForms(http.Controller):
@@ -137,6 +185,7 @@ class FieldOperationMobileForms(http.Controller):
                         "status": form.status,
                         "service_type": service_type_of(form),
                         "signed": bool(form.signed),
+                        "write_date": _iso(form.write_date),
                     }
                     for form in forms
                 ]
@@ -170,10 +219,12 @@ class FieldOperationMobileForms(http.Controller):
         save_session=False,
     )
     @require_token
+    @idempotent
     def form_save(self, user, form_id, **kwargs):
         denied = access_error("field.operation.forms", "Form kaydı")
         if denied:
             return denied
+        body = get_body()
         form = request.env[FORMS].browse(form_id)
         if not form.exists() or not form.has_access("read"):
             return error_response("NOT_FOUND", "Form bulunamadı.", status=404)
@@ -183,42 +234,11 @@ class FieldOperationMobileForms(http.Controller):
             )
         if not form.has_access("write"):
             return error_response("FORBIDDEN", "Bu forma erişim yok.", status=403)
+        conflict = conflict_error(form, "Form", lambda: _form_payload(form), body=body)
+        if conflict:
+            return conflict
 
-        body = get_body()
-        service_type = service_type_of(form)
-        schema = field_schema(FORMS, FORM_FIELDS + TYPE_FIELDS.get(service_type, []))
-        allowed = set(_writable(schema))
-        values = {}
-        for name, value in (body.get("values") or {}).items():
-            if name not in allowed:
-                continue
-            if isinstance(value, dict) and "id" in value:
-                values[name] = value["id"]
-            elif isinstance(value, list) and schema_type(schema, name) == "many2many":
-                ids = [item["id"] if isinstance(item, dict) else item for item in value]
-                values[name] = [(6, 0, ids)]
-            else:
-                values[name] = value
-
-        lines_spec = lines_spec_for(service_type)
-        if lines_spec and isinstance(body.get("lines"), list):
-            line_schema = field_schema(lines_spec["model"], lines_spec["fields"])
-            line_allowed = set(_writable(line_schema))
-            commands = [(5, 0, 0)]
-            for item in body["lines"]:
-                if not isinstance(item, dict):
-                    continue
-                line_values = {}
-                for name, value in item.items():
-                    if name not in line_allowed:
-                        continue
-                    line_values[name] = (
-                        value["id"] if isinstance(value, dict) else value
-                    )
-                if line_values:
-                    commands.append((0, 0, line_values))
-            values[lines_spec["field"]] = commands
-
+        values = _save_values(form, body)
         if values:
             form.write(values)
         return ok_response(_form_payload(form))
@@ -232,10 +252,12 @@ class FieldOperationMobileForms(http.Controller):
         save_session=False,
     )
     @require_token
+    @idempotent
     def form_signature(self, user, form_id, **kwargs):
         denied = access_error("field.operation.forms", "Form imzası")
         if denied:
             return denied
+        body = get_body()
         form = request.env[FORMS].browse(form_id)
         if not form.exists() or not form.has_access("read"):
             return error_response("NOT_FOUND", "Form bulunamadı.", status=404)
@@ -245,8 +267,10 @@ class FieldOperationMobileForms(http.Controller):
             )
         if not form.has_access("write"):
             return error_response("FORBIDDEN", "Bu forma erişim yok.", status=403)
+        conflict = conflict_error(form, "Form", lambda: _form_payload(form), body=body)
+        if conflict:
+            return conflict
 
-        body = get_body()
         kind = (body.get("kind") or "").strip()
         if kind not in SIGNATURE_FIELDS:
             return error_response(
@@ -289,6 +313,7 @@ class FieldOperationMobileForms(http.Controller):
         save_session=False,
     )
     @require_token
+    @idempotent
     def form_complete(self, user, form_id, **kwargs):
         denied = access_error("field.operation.forms", "Form tamamlama")
         if denied:
@@ -298,6 +323,11 @@ class FieldOperationMobileForms(http.Controller):
             return error_response("NOT_FOUND", "Form bulunamadı.", status=404)
         if not form.has_access("write"):
             return error_response("FORBIDDEN", "Bu forma erişim yok.", status=403)
+        conflict = conflict_error(
+            form, "Form", lambda: _form_payload(form), body=get_body()
+        )
+        if conflict:
+            return conflict
         if form.status == "completed":
             return ok_response(_form_payload(form))
         if form.status != "new":

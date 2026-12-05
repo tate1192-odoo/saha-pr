@@ -1,11 +1,16 @@
 import functools
 import json
 
+from odoo import fields
 from odoo.http import request
 
 API_PREFIX = "/api/mobile/v1"
 CORS_PARAM = "field_operation_mobile.cors_origins"
 TOKEN_MODEL = "field.operation.mobile.token"
+REQUEST_MODEL = "field.operation.mobile.request"
+REQUEST_ID_HEADER = "X-Client-Request-Id"
+WRITE_DATE_HEADER = "X-Expected-Write-Date"
+MAX_REQUEST_KEY_LEN = 128
 
 
 def get_body():
@@ -47,14 +52,101 @@ def json_response(payload, status=200):
     return response
 
 
-def error_response(code, message, status=400):
-    return json_response(
-        {"ok": False, "error": {"code": code, "message": message}}, status=status
-    )
+def error_response(code, message, status=400, details=None):
+    error = {"code": code, "message": message}
+    if details is not None:
+        error["details"] = details
+    return json_response({"ok": False, "error": error}, status=status)
 
 
 def ok_response(data):
     return json_response({"ok": True, "data": data})
+
+
+def client_request_id():
+    """The offline queue's idempotency key; empty for an online write."""
+    return (request.httprequest.headers.get(REQUEST_ID_HEADER) or "").strip()[
+        :MAX_REQUEST_KEY_LEN
+    ]
+
+
+def _ok_data(response):
+    """``data`` of a successful JSON response, or None for errors/HTML.
+
+    Only successes are cached: a 401 or 5xx must be retried for real on the
+    next flush instead of being replayed forever.
+    """
+    if getattr(response, "status_code", None) != 200:
+        return None
+    try:
+        body = json.loads(response.get_data(as_text=True))
+    except (AttributeError, TypeError, ValueError):
+        return None
+    if isinstance(body, dict) and body.get("ok") is True:
+        return body.get("data")
+    return None
+
+
+def idempotent(fn):
+    """Replay the stored response for a repeated ``X-Client-Request-Id``.
+
+    Apply **inside** ``@require_token`` so ``kwargs['user']`` is the
+    authenticated user. Only POST write endpoints are decorated; reads and
+    auth endpoints must never be cached.
+    """
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        key = client_request_id()
+        user = kwargs.get("user")
+        if not key or user is None:
+            return fn(*args, **kwargs)
+        model = request.env[REQUEST_MODEL].sudo()
+        cached = model.find_payload(user, key)
+        if cached is not None:
+            return ok_response(cached)
+        response = fn(*args, **kwargs)
+        data = _ok_data(response)
+        if data is not None:
+            model.remember(user, key, request.httprequest.path, data)
+        return response
+
+    return wrapper
+
+
+def expected_write_date(body=None):
+    """The record version the client based its offline edit on.
+
+    Accepted as the ``X-Expected-Write-Date`` header or as an
+    ``expected_write_date`` member of the JSON body (the original API draft
+    used the body form). Empty means the client did not opt in.
+    """
+    header = (request.httprequest.headers.get(WRITE_DATE_HEADER) or "").strip()
+    if header:
+        return header
+    if body:
+        return (body.get("expected_write_date") or "").strip()
+    return ""
+
+
+def conflict_error(record, label, current_payload, body=None):
+    """409 with the current record when the office changed it meanwhile.
+
+    Opt-in only: without a version from the client the API behaves exactly as
+    before, so older mobile builds keep working.
+    """
+    expected = expected_write_date(body)
+    if not expected:
+        return None
+    current = fields.Datetime.to_string(record.write_date) if record.write_date else ""
+    if expected == current:
+        return None
+    return error_response(
+        "CONFLICT",
+        f"{label} siz okurken ofiste değişti. Yenileyip tekrar deneyin.",
+        status=409,
+        details={"write_date": current, "current": current_payload()},
+    )
 
 
 def access_error(model, label):

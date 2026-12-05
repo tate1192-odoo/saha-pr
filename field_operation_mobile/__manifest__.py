@@ -1,6 +1,6 @@
 {
     "name": "Field Operation Mobile",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Services/Field Service",
     "summary": "Mobile API for the field operation app",
     "author": "Softteknik Bilişim",
@@ -13,6 +13,7 @@
     ],
     "data": [
         "security/ir.model.access.csv",
+        "data/mobile_request_cron.xml",
     ],
     "installable": True,
     "application": False,

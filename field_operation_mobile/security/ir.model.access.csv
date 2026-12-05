@@ -1,3 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_mobile_token_system,field.operation.mobile.token system,model_field_operation_mobile_token,base.group_system,1,1,1,1
 access_mobile_attempt_system,field.operation.mobile.login.attempt system,model_field_operation_mobile_login_attempt,base.group_system,1,1,1,1
+access_mobile_request_system,field.operation.mobile.request system,model_field_operation_mobile_request,base.group_system,1,1,1,1

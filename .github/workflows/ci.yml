@@ -73,7 +73,7 @@ jobs:
           --health-timeout 5s
           --health-retries 30
     env:
-      MODULES: "field_operation,field_operation_agreement,field_operation_attendance,field_operation_contract,field_operation_contract_repeat,field_operation_contractor,field_operation_cost,field_operation_disinfect,field_operation_disinfect_common,field_operation_forms,field_operation_forms_disinfect,field_operation_forms_ext,field_operation_forms_grease_duct,field_operation_forms_pest,field_operation_gantt,field_operation_geolocation,field_operation_geolocation_board,field_operation_grease_duct,field_operation_holiday,field_operation_invoice,field_operation_machine,field_operation_map,field_operation_pest,field_operation_pest_analysis,field_operation_pest_common,field_operation_repeat,field_operation_report,field_operation_resequence,field_operation_sale,field_operation_stock,field_operation_timesheet,field_operation_whatsapp,field_operation_worker"
+      MODULES: "field_operation,field_operation_agreement,field_operation_attendance,field_operation_contract,field_operation_contract_repeat,field_operation_contractor,field_operation_cost,field_operation_disinfect,field_operation_disinfect_common,field_operation_forms,field_operation_forms_disinfect,field_operation_forms_ext,field_operation_forms_grease_duct,field_operation_forms_pest,field_operation_gantt,field_operation_geolocation,field_operation_geolocation_board,field_operation_grease_duct,field_operation_holiday,field_operation_invoice,field_operation_machine,field_operation_map,field_operation_pest,field_operation_pest_analysis,field_operation_pest_common,field_operation_repeat,field_operation_report,field_operation_resequence,field_operation_sale,field_operation_stock,field_operation_timesheet,field_operation_whatsapp,field_operation_worker,field_operation_mobile"
     steps:
       - name: Sistem bagimliliklari
         run: |
@@ -107,7 +107,7 @@ jobs:
           python3 -m pip install --upgrade pip
           python3 -m pip install -r odoo-src/requirements.txt
           python3 -m pip install qrcode xlsxwriter freezegun "paramiko>=5.0,<6.0" cryptography pyOpenSSL
-      - name: Testler (33 modul)
+      - name: Testler (34 modul)
         shell: bash
         run: |
           set -o pipefail
