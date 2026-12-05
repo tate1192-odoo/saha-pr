@@ -5,7 +5,14 @@ from odoo import http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
-from .common import API_PREFIX, error_response, get_body, ok_response, require_token
+from .common import (
+    API_PREFIX,
+    access_error,
+    error_response,
+    get_body,
+    ok_response,
+    require_token,
+)
 from .meta import (
     FORM_FIELDS,
     SIGNATURE_FIELDS,
@@ -114,6 +121,9 @@ class FieldOperationMobileForms(http.Controller):
     )
     @require_token
     def job_forms(self, user, job_id, **kwargs):
+        denied = access_error("field.operation", "İşin formları")
+        if denied:
+            return denied
         job = request.env["field.operation"].browse(job_id)
         if not job.exists() or not job.has_access("read"):
             return error_response("NOT_FOUND", "İş kaydı bulunamadı.", status=404)
@@ -143,6 +153,9 @@ class FieldOperationMobileForms(http.Controller):
     )
     @require_token
     def form_detail(self, user, form_id, **kwargs):
+        denied = access_error("field.operation.forms", "Form")
+        if denied:
+            return denied
         form = request.env[FORMS].browse(form_id)
         if not form.exists() or not form.has_access("read"):
             return error_response("NOT_FOUND", "Form bulunamadı.", status=404)
@@ -158,6 +171,9 @@ class FieldOperationMobileForms(http.Controller):
     )
     @require_token
     def form_save(self, user, form_id, **kwargs):
+        denied = access_error("field.operation.forms", "Form kaydı")
+        if denied:
+            return denied
         form = request.env[FORMS].browse(form_id)
         if not form.exists() or not form.has_access("read"):
             return error_response("NOT_FOUND", "Form bulunamadı.", status=404)
@@ -217,6 +233,9 @@ class FieldOperationMobileForms(http.Controller):
     )
     @require_token
     def form_signature(self, user, form_id, **kwargs):
+        denied = access_error("field.operation.forms", "Form imzası")
+        if denied:
+            return denied
         form = request.env[FORMS].browse(form_id)
         if not form.exists() or not form.has_access("read"):
             return error_response("NOT_FOUND", "Form bulunamadı.", status=404)
@@ -271,6 +290,9 @@ class FieldOperationMobileForms(http.Controller):
     )
     @require_token
     def form_complete(self, user, form_id, **kwargs):
+        denied = access_error("field.operation.forms", "Form tamamlama")
+        if denied:
+            return denied
         form = request.env[FORMS].browse(form_id)
         if not form.exists() or not form.has_access("read"):
             return error_response("NOT_FOUND", "Form bulunamadı.", status=404)

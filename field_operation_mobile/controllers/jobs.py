@@ -4,6 +4,7 @@ from odoo.tools import html2plaintext
 
 from .common import (
     API_PREFIX,
+    access_error,
     employee_of,
     error_response,
     get_body,
@@ -96,6 +97,9 @@ class FieldOperationMobileJobs(http.Controller):
     )
     @require_token
     def list_jobs(self, user, **kwargs):
+        denied = access_error(OPERATION, "İş listesi")
+        if denied:
+            return denied
         try:
             page = max(int(kwargs.get("page") or 1), 1)
         except (TypeError, ValueError):
@@ -146,6 +150,9 @@ class FieldOperationMobileJobs(http.Controller):
     )
     @require_token
     def job_detail(self, user, job_id, **kwargs):
+        denied = access_error(OPERATION, "İş detayı")
+        if denied:
+            return denied
         operation = request.env[OPERATION].browse(job_id)
         if not operation.exists():
             return error_response("NOT_FOUND", "İş kaydı bulunamadı.", status=404)
@@ -163,6 +170,9 @@ class FieldOperationMobileJobs(http.Controller):
     )
     @require_token
     def job_status(self, user, job_id, **kwargs):
+        denied = access_error(OPERATION, "İş durumu")
+        if denied:
+            return denied
         body = get_body()
         target = (body.get("status") or "").strip()
         if target not in MOBILE_TARGETS:

@@ -27,7 +27,12 @@ class MobileApiCase(HttpCase):
         )
         cls.env["field.operation.mobile.login.attempt"].sudo().search([]).unlink()
         # A manual run against the same database may leave these behind.
-        leftovers = ["worker@example.com", "other@example.com", "office@example.com"]
+        leftovers = [
+            "worker@example.com",
+            "other@example.com",
+            "office@example.com",
+            "outsider@example.com",
+        ]
         stale = (
             cls.env["res.users"]
             .sudo()
@@ -43,6 +48,16 @@ class MobileApiCase(HttpCase):
         Users = cls.env["res.users"].with_context(no_reset_password=True)
         cls.worker_group = cls.env.ref("field_operation.service_group_worker")
         cls.forms_group = cls.env.ref("field_operation_forms.forms_user")
+        self_group = cls.env.ref("base.group_user")
+        cls.outsider = Users.create(
+            {
+                "name": "Yetkisiz",
+                "login": "outsider@example.com",
+                "email": "outsider@example.com",
+                "password": PASSWORD,
+                "group_ids": [(6, 0, [self_group.id])],
+            }
+        )
         cls.office_group = cls.env.ref("field_operation.service_group_user")
         base_group = cls.env.ref("base.group_user")
 
@@ -254,6 +269,14 @@ class TestFieldOperationMobileApi(MobileApiCase):
             headers={"Content-Type": "application/json"},
         )
         self.assertEqual(again.status_code, 401)
+
+    def test_user_without_field_group_gets_a_readable_403(self):
+        token = self._token("outsider@example.com")
+        response = self._get(API + "/jobs", token)
+        self.assertEqual(response.status_code, 403)
+        payload = response.json()
+        self.assertEqual(payload["error"]["code"], "NO_ACCESS")
+        self.assertIn("Service/Field Worker", payload["error"]["message"])
 
     def test_missing_token_is_unauthorized(self):
         response = self._get(API + "/jobs", "")

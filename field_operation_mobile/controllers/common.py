@@ -57,6 +57,23 @@ def ok_response(data):
     return json_response({"ok": True, "data": data})
 
 
+def access_error(model, label):
+    """JSON 403 when the user has no ACL on ``model`` at all.
+
+    Without this the ORM raises AccessError and Odoo answers with a bare 403
+    body the app can only show as "invalid response"; the field worker needs to
+    read "yetkin yok, gruba ekle" instead.
+    """
+    if request.env[model].has_access("read"):
+        return None
+    return error_response(
+        "NO_ACCESS",
+        f"{label}: bu kullanıcının yetkisi yok. Odoo'da kullanıcıyı "
+        f"Service/Field Worker grubuna ekleyin.",
+        status=403,
+    )
+
+
 def employee_of(user):
     """Employee linked to ``user`` inside that user's own company.
 
