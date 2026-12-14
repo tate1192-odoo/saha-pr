@@ -1,6 +1,6 @@
 {
     "name": "Field Operation Report",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Services/Field Service",
     "summary": "Team, district and service type reporting for field operations",
     "description": """

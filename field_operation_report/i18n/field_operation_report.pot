@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-24 16:13+0000\n"
-"PO-Revision-Date: 2026-10-24 16:13+0000\n"
+"POT-Creation-Date: 2026-12-14 18:09+0000\n"
+"PO-Revision-Date: 2026-12-14 18:09+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -131,7 +131,7 @@ msgstr ""
 
 #. module: field_operation_report
 #: model_terms:ir.actions.act_window,help:field_operation_report.action_field_operation_report_quality
-msgid "Every service carries an end date, staff and an amount."
+msgid "Every service carries an end date, staff, a signature and an amount."
 msgstr ""
 
 #. module: field_operation_report
@@ -256,8 +256,9 @@ msgid "Print PDF"
 msgstr ""
 
 #. module: field_operation_report
-#: model_terms:ir.ui.view,arch_db:field_operation_report.field_operation_team_report
-msgid "Printed by"
+#. odoo-python
+#: code:addons/field_operation_report/wizard/field_operation_report_wizard.py:0
+msgid "Printed by %(user)s on %(date)s"
 msgstr ""
 
 #. module: field_operation_report
@@ -307,6 +308,12 @@ msgstr ""
 #. module: field_operation_report
 #: model:ir.model.fields,field_description:field_operation_report.field_field_operation_report_wizard__date_from
 msgid "Start Date"
+msgstr ""
+
+#. module: field_operation_report
+#. odoo-python
+#: code:addons/field_operation_report/wizard/field_operation_report_wizard.py:0
+msgid "Start Date must not be after End Date."
 msgstr ""
 
 #. module: field_operation_report
@@ -392,11 +399,6 @@ msgstr ""
 msgid ""
 "Worked hours (the core 'Total Work' value) divided by the number of staff "
 "assigned to the service."
-msgstr ""
-
-#. module: field_operation_report
-#: model_terms:ir.ui.view,arch_db:field_operation_report.field_operation_team_report
-msgid "on"
 msgstr ""
 
 #. module: field_operation_report

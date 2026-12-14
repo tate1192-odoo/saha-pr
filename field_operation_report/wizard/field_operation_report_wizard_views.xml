@@ -13,6 +13,7 @@
                     </group>
                     <group>
                         <field name="operation_count"/>
+                        <field name="multi_currency" readonly="1"/>
                     </group>
                 </group>
                 <group string="Filters">
