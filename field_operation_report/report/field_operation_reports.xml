@@ -22,6 +22,7 @@
         <field name="report_file">field_operation_report.field_operation_team_report</field>
         <field name="paperformat_id" ref="paperformat_field_operation_report"/>
         <field name="print_report_name">'Field Service Team Report - %s' % (object.date_from)</field>
+        <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
     </record>
 
     <record id="action_report_field_operation_detail" model="ir.actions.report">
@@ -34,6 +35,10 @@
         <field name="binding_model_id" ref="field_operation.model_field_operation"/>
         <field name="binding_type">report</field>
         <field name="print_report_name">'Field Service Detail - %s' % (object.name)</field>
+        <!-- The template prints ``service_price``, which field workers must
+             not read (see field_operation): without this restriction the
+             Print menu shows the report and rendering fails mid-print. -->
+        <field name="group_ids" eval="[(4, ref('field_operation.service_group_user'))]"/>
     </record>
 
 </odoo>

@@ -15,6 +15,7 @@ from datetime import date
 
 from lxml import etree
 
+from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
@@ -145,6 +146,28 @@ class TestFieldOperationReport(TransactionCase):
             "a second pivot copy would show the same analysis twice",
         )
 
+    def test_04b_wizard_defaults_are_real_dates(self):
+        """Regression: ``default="_default_date_from"`` was a literal string
+        in Odoo 19, so opening the wizard failed / showed an invalid date."""
+        defaults = self.env["field.operation.report.wizard"].default_get(
+            ["date_from", "date_to"]
+        )
+        self.assertIsInstance(defaults["date_from"], date)
+        self.assertIsInstance(defaults["date_to"], date)
+        self.assertEqual(defaults["date_from"].day, 1)
+        self.assertLessEqual(defaults["date_from"], defaults["date_to"])
+        self.assertLess((defaults["date_to"] - defaults["date_from"]).days, 32)
+
+    def test_04c_wizard_rejects_inverted_period(self):
+        """An inverted period used to print a silently empty report."""
+        with self.assertRaises(ValidationError):
+            self.env["field.operation.report.wizard"].create(
+                {
+                    "date_from": date(2026, 11, 30),
+                    "date_to": date(2026, 11, 1),
+                }
+            )
+
     def test_07_team_report_renders(self):
         """The QWeb team report must render with real data, not only install."""
         self._operation(
@@ -161,3 +184,39 @@ class TestFieldOperationReport(TransactionCase):
         self.assertEqual(report_type, "html")
         self.assertIn(b"Field Service Team Report", html)
         self.assertIn(self.team.name.encode(), html)
+
+    # -------------------------------------------------------------- security
+    def test_08_print_reports_are_group_restricted(self):
+        """Both templates print ``service_price``.
+
+        Field workers must not read the price, so the detail report (bound
+        to the Print menu of every service) is limited to the office group;
+        without it the menu entry shows up and rendering blows up mid-print.
+        """
+        detail = self.env.ref(
+            "field_operation_report.action_report_field_operation_detail"
+        )
+        self.assertIn(
+            self.env.ref("field_operation.service_group_user"), detail.group_ids
+        )
+        team = self.env.ref("field_operation_report.action_report_field_operation_team")
+        self.assertIn(self.env.ref("field_operation.service_group_all"), team.group_ids)
+
+    def test_09_data_quality_domain_includes_signature(self):
+        """The manifest promises unsigned services in Data Quality too."""
+        action = self.env.ref(
+            "field_operation_report.action_field_operation_report_quality"
+        )
+        self.assertIn("signed", action.domain)
+
+    def test_10_report_date_uses_each_records_company_timezone(self):
+        """A service of a UTC company keeps its day even when another
+        company's (Istanbul) timezone would push it to the next day."""
+        self.company.partner_id.tz = "Europe/Istanbul"
+        utc_company = self.env["res.company"].create({"name": "Report UTC Co"})
+        utc_company.partner_id.tz = "UTC"
+        operation = self._operation(
+            start_date="2026-10-24 22:00:00", company_id=utc_company.id
+        )
+        self.assertEqual(operation.company_id, utc_company)
+        self.assertEqual(operation.report_date, date(2026, 10, 24))

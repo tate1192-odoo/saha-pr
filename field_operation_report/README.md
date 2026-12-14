@@ -8,9 +8,10 @@ Saha operasyonu (`field_operation`) uzerine salt-okunur raporlama katmani.
   `person_count`, `duration_per_person`.
 - Saha Hizmet Analizi: `field_operation`'in **mevcut** pivot/graph ekranlarina
   rapor alanlarini ekler (ayri kopya view yok), menuden dogrudan acilir.
-- Veri Kalitesi listesi: bitis tarihi / personel / tutar eksik isler.
+- Veri Kalitesi listesi: bitis tarihi / personel / tutar / imza eksik isler.
 - Takim Raporu (PDF): secilen donem ve takimlar icin takim bazli ozet.
-- Saha Hizmet Dokumu (PDF): listede secilen islerin dokumu (Print menusunde).
+- Saha Hizmet Dokumu (PDF): listede secilen islerin dokumu (Print menusunde);
+  tutar basildigi icin yalniz ofis grubu (`service_group_user`) gorur.
 
 ## Notlar
 

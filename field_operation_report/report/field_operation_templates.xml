@@ -111,9 +111,8 @@
                             currency. The amounts above are summed without conversion and shown
                             in the company currency.
                         </p>
-                        <p class="text-muted small">
-                            Printed by <span t-out="wizard.create_uid.name"/>
-                            on <span t-out="wizard.create_date.strftime('%d.%m.%Y %H:%M')"/>.
+                        <p class="text-muted small" t-if="data['printed_line']">
+                            <span t-out="data['printed_line']"/>.
                         </p>
                     </div>
                 </t>

@@ -32,28 +32,35 @@ class FieldOperation(models.Model):
         "of staff assigned to the service.",
     )
 
-    def _report_timezone(self):
+    def _report_timezone(self, company=False):
         """Timezone used to cut the calendar day of ``report_date``.
 
         A stored compute must not depend on the request context, so the company
         timezone is used instead of the user one: the stored day is the same for
         everybody and does not change when another user recomputes the field.
+        The *record's* company is used (not ``self.env.company``) so a batch
+        recompute across companies cuts each service with the day its own
+        company would see.
         """
-        tz_name = self.env.company.partner_id.tz or "UTC"
+        company = company or self.env.company
+        tz_name = company.partner_id.tz or "UTC"
         try:
             return ZoneInfo(tz_name)
         except Exception:  # unknown / misspelled timezone on the company
             return timezone.utc
 
-    @api.depends("start_date", "create_date")
+    @api.depends("start_date", "create_date", "company_id")
     def _compute_report_date(self):
-        tz = self._report_timezone()
+        timezones = {}
         for operation in self:
             moment = operation.start_date or operation.create_date
+            if not moment:
+                operation.report_date = False
+                continue
+            company = operation.company_id or self.env.company
+            tz = timezones.setdefault(company.id, self._report_timezone(company))
             operation.report_date = (
                 moment.replace(tzinfo=timezone.utc).astimezone(tz).date()
-                if moment
-                else False
             )
 
     @api.depends("person_ids")
