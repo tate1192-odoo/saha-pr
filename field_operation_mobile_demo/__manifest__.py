@@ -9,7 +9,7 @@
     "depends": [
         "field_operation",
         "field_operation_forms",
-        "field_operation_mobile",
+        "field_operation_mobile_api",
     ],
     "data": [],
     "post_init_hook": "post_init_hook",

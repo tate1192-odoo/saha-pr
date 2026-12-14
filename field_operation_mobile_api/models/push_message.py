@@ -1,4 +1,4 @@
-# field_operation_mobile/models/push_message.py
+# field_operation_mobile_api/models/push_message.py
 
 import json
 import logging
@@ -83,7 +83,7 @@ class FieldOperationPushMessage(models.Model):
     def _trigger_send(self):
         """Wake the send cron now instead of waiting for its five minutes."""
         cron = self.env.ref(
-            "field_operation_mobile.ir_cron_push_send", raise_if_not_found=False
+            "field_operation_mobile_api.ir_cron_push_send", raise_if_not_found=False
         )
         if cron:
             cron.sudo()._trigger()

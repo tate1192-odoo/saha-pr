@@ -7,7 +7,7 @@ a client change. A name whose addon is not installed does not exist on the
 model at all, so ``fields_get`` drops it: the schema follows the installed
 modules while this addon keeps depending only on the core modules (the
 dependency direction stays ``field_operation_<service>`` -> ``field_operation``
-and never back to ``field_operation_mobile``).
+and never back to ``field_operation_mobile_api``).
 """
 
 #: Fields the mobile app may render on a job. A field missing here never

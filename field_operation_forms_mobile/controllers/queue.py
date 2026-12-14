@@ -4,14 +4,14 @@ The general mobile API hangs forms off a job (``/jobs/<id>/forms``): the app has
 to know which operation it is visiting first. A form-only crew never picks a
 job, so this module exposes the same forms as a flat, worker-scoped queue.
 
-Form reading, saving, signing and completing stay in ``field_operation_mobile``;
+Form reading, saving, signing and completing stay in ``field_operation_mobile_api``;
 only the entry point lives here, on the same prefix and the same bearer token.
 """
 
 from odoo import fields, http
 from odoo.http import request
 
-from odoo.addons.field_operation_mobile.controllers.common import (
+from odoo.addons.field_operation_mobile_api.controllers.common import (
     API_PREFIX,
     access_error,
     error_response,

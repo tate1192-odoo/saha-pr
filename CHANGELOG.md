@@ -34,7 +34,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
 | `field_operation_machine` | `19.0.1.2.0` | AGPL-3 | Field Operation Machine |
 | `field_operation_map` | `19.0.1.1.0` | AGPL-3 | Field Operation Map |
-| `field_operation_mobile` | `19.0.1.3.0` | AGPL-3 | Field Operation Mobile |
+| `field_operation_mobile_api` | `19.0.1.4.0` | AGPL-3 | Field Operation Mobile API |
 | `field_operation_mobile_demo` | `19.0.1.0.0` | AGPL-3 | Field Operation Mobile Demo |
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
@@ -48,6 +48,25 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_mobile_api: 19.0.1.4.0 · field_operation_forms_mobile: 19.0.1.0.0 · field_operation_mobile_demo: 19.0.1.0.0] — 2026-12-16 — #117
+
+### Mobil modül adı çakışması çözüldü
+
+- Token'lı JSON API modülü `field_operation_mobile` → `field_operation_mobile_api`
+  olarak yeniden adlandırıldı; `field_operation_forms_mobile` ve
+  `field_operation_mobile_demo` bağımlılıkları güncellendi. CORS sistem
+  parametresi de `field_operation_mobile_api.cors_origins` oldu.
+- Nedeni: `/saha` PWA'sı (`saha-mobil` deposu) kurulu veritabanlarında aynı
+  teknik adı (`field_operation_mobile`) kullanıyordu. Artık PWA adı kendisinde
+  kalıyor; bu repo adı yalnız API modülü için kullanmıyor.
+- #119 iş şeması (`schema.py`, `POST /jobs/<id>`) ve #120 push bildirimleri
+  (push modelleri, `/device/push` uçları, cron, testler) yeni ad altında
+  taşındı; cron XML ID'si `field_operation_mobile_api.ir_cron_push_send`,
+  test mock yolları ve README referansları güncellendi. Sürüm 19.0.1.4.0.
+- API modülü eski adla kurulu bir veritabanı varsa merge sonrası
+  `-i field_operation_mobile_api` gerekir; PWA kurulu veritabanlarında
+  `field_operation_mobile` adı PWA'da kalır.
 
 ## [field_operation_mobile: 19.0.1.3.0] — 2026-12-15 — #120 (cd5cb07)
 

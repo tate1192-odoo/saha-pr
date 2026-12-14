@@ -1,4 +1,4 @@
-# field_operation_mobile/models/field_operation.py
+# field_operation_mobile_api/models/field_operation.py
 
 from odoo import api, models
 

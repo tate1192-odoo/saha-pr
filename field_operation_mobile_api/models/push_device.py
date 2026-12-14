@@ -1,4 +1,4 @@
-# field_operation_mobile/models/push_device.py
+# field_operation_mobile_api/models/push_device.py
 
 from odoo import api, fields, models
 

@@ -5,7 +5,7 @@ from odoo import fields
 from odoo.http import request
 
 API_PREFIX = "/api/mobile/v1"
-CORS_PARAM = "field_operation_mobile.cors_origins"
+CORS_PARAM = "field_operation_mobile_api.cors_origins"
 TOKEN_MODEL = "field.operation.mobile.token"
 REQUEST_MODEL = "field.operation.mobile.request"
 REQUEST_ID_HEADER = "X-Client-Request-Id"
