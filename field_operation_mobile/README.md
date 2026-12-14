@@ -13,18 +13,45 @@ form uçları buradan açılır. Foto/konum uçları henüz yok.
 | POST | `/api/mobile/v1/auth/logout` | sunulan token'ları iptal eder |
 | GET | `/api/mobile/v1/me` | kullanıcı + bağlı personel kaydı |
 | GET | `/api/mobile/v1/jobs` | atanmış işler; `page`, `page_size`, `status` |
-| GET | `/api/mobile/v1/jobs/<id>` | iş detayı |
+| GET | `/api/mobile/v1/jobs/<id>` | iş detayı + servis şeması + değerler + satırlar |
+| POST | `/api/mobile/v1/jobs/<id>` | beyaz listedeki iş alanlarını ve satırları kaydet |
 | POST | `/api/mobile/v1/jobs/<id>/status` | `progress` veya `done` |
 | GET | `/api/mobile/v1/jobs/<id>/forms` | işin formları |
 | GET | `/api/mobile/v1/forms/<id>` | form şeması + değerler + satırlar |
 | POST | `/api/mobile/v1/forms/<id>` | beyaz listedeki alanları ve satırları kaydet |
 | POST | `/api/mobile/v1/forms/<id>/signature` | müşteri/personel imzası (base64 PNG) |
 | POST | `/api/mobile/v1/forms/<id>/complete` | new → completed (imzalar tamamsa) |
-| GET | `/api/mobile/v1/meta/jobs` | kullanıcının görebildiği iş alanları |
+| GET | `/api/mobile/v1/meta/jobs` | kullanıcının görebildiği iş alanları; `?type=<t>` servis bloğunu da ekler |
 | GET | `/api/mobile/v1/meta/forms?type=<t>` | form + hizmet tipi alan şeması |
 | GET | `/api/mobile/v1/meta/service-types` | kurulu form eklentileri |
 
 Kimlik doğrulama: `Authorization: Bearer <access_token>`.
+
+## İş şeması modüle göre gelir
+
+`GET /jobs/<id>` yanıtı eski alanların yanında `service_type` (servis kodu),
+`fields` (alan şeması), `values` (değerler) ve `lines` (satır blokları) taşır.
+`fields`/`lines` sunucudaki kurulu modüllere göre kurulur:
+
+- Taban iş alanları `JOB_FIELDS` (saha-mobile-app'in kullandığı gövde).
+- `field_operation_pest` kuruluysa `pest` tipi işlerde pest alanları
+  (`pest_type_ids`, `hygiene`, `application_method`, ...) ve `pesticide_ids`
+  satır bloğu; `field_operation_grease_duct` kuruluysa `grease_duct` tipi
+  işlerde baca alanları ve `grease_duct_ids` satırları gelir.
+- `field_operation_machine` kuruluysa her işte makine alanları (`alarm_number`,
+  `machine_fault`, garanti alanları; web formunda tip kapısı yok).
+- Modül kurulu değilse alan modelde olmadığı için `fields_get` onu düşürür,
+  satır modeli de `lines` içine girmez; `field_operation_mobile` servis
+  modüllerine import/bağımlılık ile bağlanmaz.
+
+`POST /jobs/<id>` gövdesi `{"values": {...}, "lines": [{"field": "...",
+"records": [...]}]}` alır. Yazılabilir alanlar: `description`, `solution` ve
+kurulu eklentinin `readonly` olmayan alanları; `status`/`name`/`signed` ve
+müşteri/takım/tarih gibi temel alanlar yok sayılır (durum yine
+`/jobs/<id>/status`). Satırlarda `id` varsa satır güncellenir, yoksa yeni satır
+açılır; satır silmek ofis yetkisi (`perm_unlink`) olduğu için mobil istemci
+satır silemez. İstek kaydetme, idempotency ve 409 çakışma kuralları form
+kaydetme ile aynıdır.
 
 ## Güvenlik kararları
 
@@ -50,7 +77,7 @@ cevabını döner.
 
 - Yalnızca **başarılı POST yazma** yanıtları önbelleğe alınır; 4xx/5xx/HTML
   yanıtlar kaydedilmez (gerçekten yeniden denenmelidir).
-- `@idempotent` yalnızca dört yazma ucunda (`jobs/<id>/status`, `forms/<id>`,
+- `@idempotent` yalnızca yazma uçlarında (`jobs/<id>`, `jobs/<id>/status`, `forms/<id>`,
   `forms/<id>/signature`, `forms/<id>/complete`); okuma ve auth uçları asla
   önbelleğe alınmaz. Anahtar kullanıcıya bağlıdır: ortak cihazda bir
   personelin anahtarı başkasının cevabını döndürmez.

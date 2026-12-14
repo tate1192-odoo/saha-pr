@@ -5,6 +5,9 @@ from odoo import fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
+from ..schema import schema_type
+from ..schema import shape as _shape
+from ..schema import writable as _writable
 from .common import (
     API_PREFIX,
     access_error,
@@ -18,7 +21,6 @@ from .common import (
 from .meta import (
     FORM_FIELDS,
     SIGNATURE_FIELDS,
-    SYSTEM_FIELDS,
     TYPE_FIELDS,
     TYPE_LINES,
     field_schema,
@@ -31,45 +33,6 @@ MAX_SIGNATURE_BYTES = 2 * 1024 * 1024
 
 def _iso(value):
     return fields.Datetime.to_string(value) if value else None
-
-
-def _shape(record, schema):
-    """Read ``schema`` off ``record`` and wrap relational values as id/name."""
-    names = [spec["name"] for spec in schema]
-    if not names:
-        return {}
-    raw = record.read(names)[0]
-    values = {}
-    for spec in schema:
-        value = raw.get(spec["name"])
-        if spec["type"] == "many2one" and isinstance(value, (list, tuple)):
-            values[spec["name"]] = {"id": value[0], "name": value[1]} if value else None
-        elif spec["type"] == "many2many" and isinstance(value, list):
-            # ``read`` returns bare ids for m2m; resolving names needs a read on
-            # the comodel, which a field worker may not have (hr.employee is the
-            # usual case). Names only, through sudo.
-            links = record[spec["name"]].sudo()
-            values[spec["name"]] = [
-                {"id": link.id, "name": link.display_name} for link in links
-            ]
-        else:
-            values[spec["name"]] = value
-    return values
-
-
-def _writable(schema):
-    return [
-        spec["name"]
-        for spec in schema
-        if not spec["readonly"] and spec["name"] not in SYSTEM_FIELDS
-    ]
-
-
-def schema_type(schema, name):
-    for spec in schema:
-        if spec["name"] == name:
-            return spec["type"]
-    return None
 
 
 def lines_spec_for(service_type):

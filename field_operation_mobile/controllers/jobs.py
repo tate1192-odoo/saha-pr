@@ -2,6 +2,7 @@ from odoo import fields, http
 from odoo.http import request
 from odoo.tools import html2plaintext
 
+from ..schema import job_line_values, job_save_values, job_schema, shape
 from .common import (
     API_PREFIX,
     access_error,
@@ -66,7 +67,14 @@ def _detail(operation):
     payload["description"] = html2plaintext(operation.description or "").strip()
     payload["solution"] = html2plaintext(operation.solution or "").strip()
     payload["type"] = operation.service_type_id.name or ""
+    payload["service_type"] = operation.service_type_id.type or ""
     payload["signed"] = bool(operation.signed)
+    # Schema-driven outcome block: the base whitelist plus whatever the
+    # installed service addons contribute for this operation's type.
+    schema = job_schema(operation.env, payload["service_type"])
+    payload["fields"] = schema
+    payload["values"] = shape(operation, schema)
+    payload["lines"] = job_line_values(operation, payload["service_type"])
     return payload
 
 
@@ -162,6 +170,44 @@ class FieldOperationMobileJobs(http.Controller):
             return error_response("NOT_FOUND", "İş kaydı bulunamadı.", status=404)
         if not operation.has_access("read"):
             return error_response("FORBIDDEN", "Bu işe erişim yok.", status=403)
+        return ok_response(_detail(operation))
+
+    @http.route(
+        API_PREFIX + "/jobs/<int:job_id>",
+        type="http",
+        auth="none",
+        methods=["POST"],
+        csrf=False,
+        save_session=False,
+    )
+    @require_token
+    @idempotent
+    def job_save(self, user, job_id, **kwargs):
+        denied = access_error(OPERATION, "İş kaydı")
+        if denied:
+            return denied
+        body = get_body()
+        operation = request.env[OPERATION].browse(job_id)
+        if not operation.exists():
+            return error_response("NOT_FOUND", "İş kaydı bulunamadı.", status=404)
+        if not operation.has_access("read"):
+            return error_response("FORBIDDEN", "Bu işe erişim yok.", status=403)
+        if operation.status in ("done", "cancel"):
+            return error_response(
+                "INVALID_TRANSITION",
+                "Kapanmış iş mobil uygulamadan değiştirilemez.",
+                status=409,
+            )
+        if not operation.has_access("write"):
+            return error_response("FORBIDDEN", "Bu işe erişim yok.", status=403)
+        conflict = conflict_error(
+            operation, "İş", lambda: _detail(operation), body=body
+        )
+        if conflict:
+            return conflict
+        values = job_save_values(operation, body)
+        if values:
+            operation.write(values)
         return ok_response(_detail(operation))
 
     @http.route(

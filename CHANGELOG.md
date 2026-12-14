@@ -5,6 +5,31 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_mobile: 19.0.1.2.0] — 2026-12-14 — (bu commit)
+
+### İş şeması servis modüllerine göre gelir; mobil iş kaydı yazma ucu
+
+- `GET /api/mobile/v1/jobs/<id>` artık `service_type`, `fields`, `values` ve
+  `lines` döner: şema sunucuda kurulu modüllere göre kurulur
+  (`field_operation_pest` → `pest` işlerinde pest alanları + `pesticide_ids`,
+  `field_operation_grease_duct` → `grease_duct` işlerinde baca alanları +
+  `grease_duct_ids`, `field_operation_machine` → her işte makine alanları).
+  Modül kurulu değilse alan `fields_get`te olmadığı için şemaya girmez;
+  ilişki yalnızca beyaz liste + alan varlığı ile kurulur, yeni bağımlılık yok.
+- Yeni `POST /api/mobile/v1/jobs/<id>`: `description`, `solution` ve kurulu
+  eklentinin `readonly` olmayan alanlarını, satır bloklarını (`id` varsa
+  güncelle, yoksa oluştur) kaydeder. `status`/`name`/`signed` ve temel iş
+  alanları yok sayılır; durum yine `/jobs/<id>/status`. Idempotency
+  (`X-Client-Request-Id`) ve 409 çakışma (`X-Expected-Write-Date`) form
+  kaydetme ile aynı.
+- `GET /api/mobile/v1/meta/jobs?type=<servis kodu>` o tipin alanlarını ve satır
+  şemasını döner.
+- Şema/beyaz liste/yardımcılar `schema.py`'ye taşındı (`meta.py` dışa aktarmaya
+  devam eder, form uçları davranışı değişmedi).
+- Doğrulama: `tmp_mschema` (ci_saha_full kopyası; pest, grease_duct, machine
+  kurulu) `-u field_operation_mobile --test-tags=/field_operation_mobile` →
+  0 failed, 0 error(s) of 40 tests.
+
 ## [field_operation_forms_mobile: 19.0.1.0.0] — 2026-12-05 — (bu commit)
 
 ### Yeni modül: form-only mobil API (iş listesi olmadan kuyruk)
