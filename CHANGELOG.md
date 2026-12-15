@@ -5,6 +5,41 @@ kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu g
 
 Biçim: [tutulan sürüm] — tarih — commit — açıklama
 
+## [field_operation_mobile: 19.0.1.3.0] — 2026-12-15 — (bu commit)
+
+### Mobile push bildirimleri (FCM HTTP v1, FID tabanlı)
+
+- Yeni modeller: `field.operation.push.device` (kullanıcı, platform, hedef,
+  hedef tipi `fid`/`token`, `registered_at`) ve `field.operation.push.message`
+  (kuyruk: `pending`/`sent`/`failed`/`skipped`, deneme sayısı, hata, `data`
+  JSON). Erişim yalnız sistem yöneticisi (`ir.model.access.csv`).
+- Yeni uçlar: `POST /api/mobile/v1/device/push` (hedefi kaydeder/tazeler; aynı
+  hedef telefona başka personel girince satırı onun üstüne taşır) ve
+  `POST /api/mobile/v1/device/push/unregister` (yalnız çağıranın hedefini
+  siler).
+- Gönderici `field.operation.push.fcm`: service account JWT'sini RS256 imzalar
+  (`cryptography`), OAuth2 token'ını 1 saat cache'ler, `messages:send`'e FID
+  için `fid`, eski istemci için `token` alanıyla yollar (`requests`). Araya
+  gateway/servis girmez. Yapılandırma:
+  `field_operation.push.service_account` = JSON'un kendisi ya da sunucudaki
+  dosya yolu (üretimde dosya yolu; anahtar DB'ye/repoya girmez).
+- Tetikler (`field.operation` inherit): işe **yeni** eklenen personel / takım
+  lideri / takım şefi (atanma) ve iş `cancel` olunca işteki herkes; değişikliği
+  yapan kullanıcının kendi cihazı hariç. Cihazı kayıtlı olmayan kullanıcıya
+  satır üretilmez. Bildirim `{type: "job", job_id, event}` verisi taşır
+  (`assigned`/`cancelled`), metinler Türkçe.
+- Kuyruk: commit sonrası `ir.cron` tetiklenir (5 dk güvenlik ağı); FCM
+  `UNREGISTERED`/404 derse cihaz satırı silinir; geçici hatalarda 5 denemeye
+  kadar tekrar, sonra `failed`; 30 günden eski bitmiş kayıtlar günlük cron ile
+  silinir.
+- Testler: `tests/test_mobile_push.py` (cihaz kaydı/yenileme/taşıma/unregister,
+  atama+iptal tetikleri, aktör hariç tutma, FID/token payload'ı, 404 silme,
+  geçici hatada tekrar, dosya yolu yapılandırması, purge).
+  Doğrulama: probe DB (`field_operation_mobile` + pest/grease_duct/machine/
+  forms_pest/disinfect kurulu) `--test-tags=/field_operation_mobile` → 59 test
+  geçti; canlı FCM'e karşı sahte FID ile OAuth2 token alındı ve FCM
+  `UNREGISTERED` yanıtı doğru sınıflandırıldı.
+
 ## [field_operation_mobile: 19.0.1.2.0] — 2026-12-14 — (bu commit)
 
 ### İş şeması servis modüllerine göre gelir; mobil iş kaydı yazma ucu

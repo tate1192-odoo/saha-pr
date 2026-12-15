@@ -24,8 +24,38 @@ form uçları buradan açılır. Foto/konum uçları henüz yok.
 | GET | `/api/mobile/v1/meta/jobs` | kullanıcının görebildiği iş alanları; `?type=<t>` servis bloğunu da ekler |
 | GET | `/api/mobile/v1/meta/forms?type=<t>` | form + hizmet tipi alan şeması |
 | GET | `/api/mobile/v1/meta/service-types` | kurulu form eklentileri |
+| POST | `/api/mobile/v1/device/push` | cihazın push hedefini (FID) kaydeder/tazeler |
+| POST | `/api/mobile/v1/device/push/unregister` | çıkışta cihazın push hedefini siler |
 
-Kimlik doğrulama: `Authorization: Bearer <access_token>`.
+Kimlik doğrulama: `Authorization: Bearer ***
+
+## Push bildirimleri (FCM HTTP v1)
+
+İş bildirimleri Firebase Cloud Messaging HTTP v1 ile, şirketin kendi Firebase
+projesinden gider; araya gateway ya da ek servis girmez, Odoo service account
+JWT'sini kendisi imzalar (`requests` + `cryptography`).
+
+- **Yapılandırma**: `field_operation.push.service_account` sistem parametresi
+  service account JSON'unu ya kendisi ya da sunucudaki dosya yolunu tutar.
+  Üretimde dosya yolu verilir (ör. `/etc/odoo/odoo-saha-fcm.json`, sahibi Odoo
+  kullanıcısı, `chmod 600`): anahtar veritabanına ve yedeğine girmez. Anahtar
+  repoya, ayar dosyasına ya da loga yazılmaz.
+- **Cihaz kaydı**: uygulama girişten sonra `/device/push` ucuna Firebase
+  Installation ID'sini (`target_type: "fid"`) yollar; eski sürümler klasik
+  registration token'ı (`"token"`) gönderir, ikisi de desteklenir. Aynı hedef
+  tekrar gelince satır tazelenir; telefona başka personel girerse satır onun
+  üstüne taşınır. Çıkışta uygulama `/device/push/unregister` çağırır.
+- **Tetikler**: işe **yeni** eklenen personel/takım lideri/takım şefi ve iş
+  `cancel` durumuna geçince işteki herkes; değişikliği yapan kullanıcının kendi
+  telefonu hariç. Cihazı kayıtlı olmayan kullanıcıya mesaj üretilmez.
+- **Kuyruk**: `field.operation.push.message` satırları commit sonrası hemen
+  tetiklenen `ir.cron` ile (5 dakikalık güvenlik ağı) gönderilir. FCM
+  `UNREGISTERED`/404 derse cihaz satırı silinir; geçici hatalarda 5 denemeye
+  kadar tekrar denenir, sonra `failed`. Gönderilmiş/başarısız kayıtlar 30 gün
+  sonra günlük cron ile temizlenir.
+- **Payload**: `{type: "job", job_id, event}` — `assigned` ya da `cancelled`.
+  Bildirim metinleri Türkçedir; tutar/içerik taşımaz.
+- **Android kanalı**: `saha_jobs` (uygulama oluşturur).
 
 ## İş şeması modüle göre gelir
 

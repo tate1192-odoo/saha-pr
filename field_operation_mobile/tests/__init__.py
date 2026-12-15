@@ -1,1 +1,6 @@
-from . import test_job_schema, test_mobile_api, test_mobile_idempotency
+from . import (
+    test_job_schema,
+    test_mobile_api,
+    test_mobile_idempotency,
+    test_mobile_push,
+)
