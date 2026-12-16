@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_field_operation_pest_station_list" model="ir.ui.view">
+        <field name="name">field.operation.pest.station.list</field>
+        <field name="model">field.operation.pest.station</field>
+        <field name="arch" type="xml">
+            <list string="Monitoring Stations">
+                <field name="name"/>
+                <field name="site_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="station_type"/>
+                <field name="location" optional="show"/>
+                <field name="activity_threshold"/>
+                <field name="detection_count" optional="show"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_station_form" model="ir.ui.view">
+        <field name="name">field.operation.pest.station.form</field>
+        <field name="model">field.operation.pest.station</field>
+        <field name="arch" type="xml">
+            <form string="Monitoring Station">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <field name="qr_code" widget="image" class="oe_avatar"
+                           readonly="1" invisible="not qr_code"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_detections" type="object"
+                                class="oe_stat_button" icon="fa-bug">
+                            <field name="detection_count" widget="statinfo"
+                                   string="Detections"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="site_id"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="station_type"/>
+                            <field name="location"/>
+                            <field name="target_pest_type_ids" widget="many2many_tags"
+                                   options="{'color_field': 'color'}"/>
+                        </group>
+                        <group>
+                            <field name="activity_threshold"/>
+                            <field name="position_x"/>
+                            <field name="position_y"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="qr_data" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Detections" name="detections">
+                            <field name="detection_ids"
+                                   context="{'default_station_id': id}">
+                                <list editable="bottom">
+                                    <field name="detection_date"/>
+                                    <field name="pest_type_id"/>
+                                    <field name="count"/>
+                                    <field name="activity_threshold" readonly="1"/>
+                                    <field name="severity"/>
+                                    <field name="is_over_threshold" widget="boolean"/>
+                                    <field name="operation_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_station_search" model="ir.ui.view">
+        <field name="name">field.operation.pest.station.search</field>
+        <field name="model">field.operation.pest.station</field>
+        <field name="arch" type="xml">
+            <search string="Monitoring Stations">
+                <field name="name"/>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="location"/>
+                <filter name="group_site" string="Site"
+                        context="{'group_by': 'site_id'}"/>
+                <filter name="group_partner" string="Customer"
+                        context="{'group_by': 'partner_id'}"/>
+                <filter name="group_type" string="Station Type"
+                        context="{'group_by': 'station_type'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_stations" model="ir.actions.act_window">
+        <field name="name">Monitoring Stations</field>
+        <field name="res_model">field.operation.pest.station</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_field_operation_pest_station_search"/>
+        <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a monitoring station for a site.
+            </p>
+        </field>
+    </record>
+
+</odoo>

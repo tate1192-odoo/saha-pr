@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_field_operation_pest_ipm"
+              name="Pest IPM"
+              parent="field_operation.menu_field_operation_root"
+              groups="field_operation.service_group_all"
+              sequence="12"/>
+
+    <menuitem id="menu_field_operation_pest_ipm_sites"
+              name="IPM Sites"
+              parent="menu_field_operation_pest_ipm"
+              action="action_field_operation_pest_ipm_sites"
+              sequence="10"/>
+
+    <menuitem id="menu_field_operation_pest_ipm_stations"
+              name="Monitoring Stations"
+              parent="menu_field_operation_pest_ipm"
+              action="action_field_operation_pest_ipm_stations"
+              sequence="20"/>
+
+    <menuitem id="menu_field_operation_pest_ipm_detections"
+              name="IPM Detections"
+              parent="menu_field_operation_pest_ipm"
+              action="action_field_operation_pest_ipm_detections"
+              sequence="30"/>
+
+    <menuitem id="menu_field_operation_pest_ipm_exceeded"
+              name="Threshold Exceeded"
+              parent="menu_field_operation_pest_ipm"
+              action="action_field_operation_pest_ipm_exceeded"
+              sequence="40"/>
+
+    <menuitem id="menu_field_operation_pest_ipm_trend"
+              name="IPM Trend Analysis"
+              parent="menu_field_operation_pest_ipm"
+              action="action_field_operation_pest_ipm_trend"
+              sequence="50"/>
+
+    <menuitem id="menu_field_operation_pest_ipm_report"
+              name="IPM Trend Report"
+              parent="menu_field_operation_pest_ipm"
+              action="action_field_operation_pest_ipm_report_wizard"
+              sequence="60"/>
+
+</odoo>
