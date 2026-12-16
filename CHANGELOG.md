@@ -1,11 +1,55 @@
 # Changelog — saha (field_operation suite)
 
 Bu dosya repodaki modül suite'inin değişim kaydıdır. Sürüm numaraları her modülün
-kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo güncel durumu gösterir.
+kendi `__manifest__.py` dosyasında tutulur; aşağıdaki tablo manifestlerden üretilir
+(`python3 scripts/changelog_check.py --write`) ve CI'da aynı script'le denetlenir —
+elle düzenlenmez. Yeni kayıt listeye en üstten eklenir.
 
-Biçim: [tutulan sürüm] — tarih — commit — açıklama
+Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklama
 
-## [field_operation_mobile: 19.0.1.3.0] — 2026-12-15 — (bu commit)
+## Güncel modül sürümleri
+
+| Modül | Sürüm | Lisans | Manifest adı |
+|---|---|---|---|
+| `field_operation` | `19.0.2.9.2` | AGPL-3 | Field Operation |
+| `field_operation_agreement` | `19.0.1.2.0` | AGPL-3 | Field Operation Agreement |
+| `field_operation_attendance` | `19.0.1.1.0` | AGPL-3 | Field Operation Attendance Report |
+| `field_operation_contract` | `19.0.1.4.0` | AGPL-3 | Field Operation Contract Management |
+| `field_operation_contract_repeat` | `19.0.2.0.0` | AGPL-3 | Field Operation Contract Repeat Wizard |
+| `field_operation_contractor` | `19.0.1.1.0` | AGPL-3 | Field Operation Contractor |
+| `field_operation_cost` | `19.0.1.0.0` | AGPL-3 | Field Operation Cost |
+| `field_operation_disinfect` | `19.0.1.3.0` | AGPL-3 | Field Operation Disinfect Form |
+| `field_operation_disinfect_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Disinfect Common |
+| `field_operation_forms` | `19.0.1.2.0` | AGPL-3 | Field Operation Forms |
+| `field_operation_forms_disinfect` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Disinfect |
+| `field_operation_forms_ext` | `19.0.1.1.0` | AGPL-3 | Field Operation Forms Extension |
+| `field_operation_forms_grease_duct` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Grease Duct |
+| `field_operation_forms_mobile` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Mobile |
+| `field_operation_forms_pest` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Pest |
+| `field_operation_gantt` | `19.0.1.2.0` | AGPL-3 | Field Operation Gantt |
+| `field_operation_geolocation` | `19.0.1.9.0` | AGPL-3 | Field Operation Geolocation |
+| `field_operation_geolocation_board` | `19.0.1.2.0` | AGPL-3 | Field Operation Route Board |
+| `field_operation_grease_duct` | `19.0.1.2.0` | AGPL-3 | Field Operation Grease Duct |
+| `field_operation_holiday` | `19.0.1.1.0` | AGPL-3 | Field Operation Time Off |
+| `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
+| `field_operation_machine` | `19.0.1.2.0` | AGPL-3 | Field Operation Machine |
+| `field_operation_map` | `19.0.1.1.0` | AGPL-3 | Field Operation Map |
+| `field_operation_mobile` | `19.0.1.3.0` | AGPL-3 | Field Operation Mobile |
+| `field_operation_mobile_demo` | `19.0.1.0.0` | AGPL-3 | Field Operation Mobile Demo |
+| `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
+| `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
+| `field_operation_pest_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest Common |
+| `field_operation_pest_ipm` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest IPM |
+| `field_operation_repeat` | `19.0.1.1.0` | AGPL-3 | Field Operation Repeat |
+| `field_operation_report` | `19.0.1.2.0` | AGPL-3 | Field Operation Report |
+| `field_operation_resequence` | `19.0.1.0.0` | AGPL-3 | Field Operation Resequence |
+| `field_operation_sale` | `19.0.1.0.3` | AGPL-3 | Field Operation Sale |
+| `field_operation_stock` | `19.0.1.1.0` | AGPL-3 | Field Operation Stock |
+| `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
+| `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
+| `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_mobile: 19.0.1.3.0] — 2026-12-15 — #120 (cd5cb07)
 
 ### Mobile push bildirimleri (FCM HTTP v1, FID tabanlı)
 
@@ -40,7 +84,7 @@ Biçim: [tutulan sürüm] — tarih — commit — açıklama
   geçti; canlı FCM'e karşı sahte FID ile OAuth2 token alındı ve FCM
   `UNREGISTERED` yanıtı doğru sınıflandırıldı.
 
-## [field_operation_pest_ipm: 19.0.1.0.0] — 2026-12-16 — (bu commit)
+## [field_operation_pest_ipm: 19.0.1.0.0] — 2026-12-16 — #121 (71fd6d3)
 
 ### Yeni modül: IPM izleme katmanı (tesis, istasyon, tespit, eşik, trend)
 
@@ -66,7 +110,7 @@ Biçim: [tutulan sürüm] — tarih — commit — açıklama
   0 error; ruff check temiz; XML/py/manifest kontrolleri geçti; TR alan/action
   çevirileri DB'de doğrulandı.
 
-## [field_operation_mobile: 19.0.1.2.0] — 2026-12-14 — (bu commit)
+## [field_operation_mobile: 19.0.1.2.0] — 2026-12-14 — #119 (22052ba)
 
 ### İş şeması servis modüllerine göre gelir; mobil iş kaydı yazma ucu
 
@@ -91,7 +135,24 @@ Biçim: [tutulan sürüm] — tarih — commit — açıklama
   kurulu) `-u field_operation_mobile --test-tags=/field_operation_mobile` →
   0 failed, 0 error(s) of 40 tests.
 
-## [field_operation_forms_mobile: 19.0.1.0.0] — 2026-12-05 — (bu commit)
+## [field_operation_report: 19.0.1.2.0] — 2026-12-14 — #118 (4d93587)
+
+### Rapor formu ve rapor yetkileri bakımı
+
+- Wizard tarih varsayılanları literal string'den callable'a çevrildi (Odoo 19'da
+  string literal sayılıyordu, form geçersiz tarihle açılıyordu); ters tarih
+  aralığı artık `ValidationError` veriyor.
+- `report_date` kaydın kendi şirketinin saat diliminde kesiliyor (önce
+  `env.company`); `company_id` bağımlılığı eklendi.
+- `_get_report_data` N+1 kaldırıldı: takım/tip başına `search_count` yerine
+  metrik başına tek `_read_group`.
+- Detay raporu `service_group_user`, takım raporu `service_group_all`
+  `group_ids` kısıtı aldı; saha kullanıcısı tutarı göremeyince Print menüsü
+  basımda patlamıyor.
+- Veri Kalitesi domain'ine imzasız işler eklendi; TR çeviriler düzeltildi
+  (POT yenilendi, tr.po 71/71 msgid).
+
+## [field_operation_forms_mobile: 19.0.1.0.0] — 2026-12-05 — #114 (93a3877)
 
 ### Yeni modül: form-only mobil API (iş listesi olmadan kuyruk)
 
@@ -110,7 +171,7 @@ Biçim: [tutulan sürüm] — tarih — commit — açıklama
   (kuyruk kapsamı, durum filtresi, arama, sayfalama, `mine=0`, yetkisiz 403,
   meta sürümü).
 
-## [field_operation_pest_analysis: 19.0.1.0.1] — 2026-12-05 — (bu commit)
+## [field_operation_pest_analysis: 19.0.1.0.1] — 2026-12-05 — #113 (53b6b96)
 
 ### Pivot asset'i lazy bundle'a taşındı (web client beyaz sayfa düzeltmesi)
 
@@ -128,6 +189,15 @@ Biçim: [tutulan sürüm] — tarih — commit — açıklama
 **Doğrulama:** test_uzman kopyasında `-u` + servis restart sonrası
 `web.assets_backend_lazy.min.js` içinde `pest_pesticide_pivot` var,
 `web.assets_web.min.js` içinde yok; konsolda asset hatası yok.
+
+## [field_operation_mobile_demo: 19.0.1.0.0] — 2026-12-04 — #110 (174fe0a)
+
+### Yeni modül: mobil uygulama için demo veri
+
+- `post_init_hook` ile boş veritabanına demo verisi: 2 saha personeli
+  (`saha@demo.local`, `saha2@demo.local`) ve 1 ofis yöneticisi
+  (`ofis@demo.local`, parola `demo1234`), 6 müşteri, 2 servis tipi, 12 iş,
+  12 form.
 
 ## [field_operation_pest_analysis: 19.0.1.0.0] — 2026-12-03 — 997e893
 
@@ -369,6 +439,24 @@ Takibi sekmeleri Türkçe okundu.
 - **Uzman doğrulaması:** staging kopyasında operation modülleri kaldırıldıktan
   sonra 8.463 pest ve 1.401 disinfect form satırı, 7 zararlı türü, 11
   dezenfeksiyon ürünü ve 709 form/zararlı türü ilişkisi korundu.
+
+## [field_operation_disinfect: 19.0.1.3.0 · field_operation_disinfect_common: 19.0.1.0.0] — 2026-11-24 — bfd6448
+
+### Dezenfeksiyon kataloğu ortak modüle taşındı
+
+- Dezenfeksiyon ürün/şirket metadata'sı ve servis tipi değeri yeni
+  `field_operation_disinfect_common` modülüne taşındı; `field_operation_disinfect`
+  operation tarafındaki köprüyü tutuyor. Eski kayıtlar
+  `migrations/19.0.1.0.0/pre-migrate.py` ve hook ile taşınıyor.
+
+## [field_operation_pest: 19.0.1.3.0 · field_operation_pest_common: 19.0.1.0.0] — 2026-11-24 — 8f973ed
+
+### Pest kataloğu ortak modüle taşındı
+
+- Zararlı türü, servis tipi değeri ve ürün/şirket metadata'sı yeni
+  `field_operation_pest_common` modülüne taşındı; `field_operation_pest`
+  operation tarafındaki köprüyü tutuyor. Eski kayıtlar
+  `migrations/19.0.1.0.0/pre-migrate.py` ve hook ile taşınıyor.
 
 ## [field_operation_disinfect: 19.0.1.2.1 · field_operation_pest: 19.0.1.2.1] — 2026-11-22
 
@@ -883,6 +971,16 @@ saha + soft/soft_web_map addons-path) RC 0; ardından
 alındı; `web.assets_backend`/`web.assets_web_dark` bundle'ları derleniyor,
 `_day_board_data` çıktısı strict JSON.
 
+## [field_operation_gantt: 19.0.1.2.0] — 2026-11-09 — 6806c3e
+
+### Planlama jestleri (soft_gantt 19.0.1.3.0)
+
+- `group_total="total_work"` ile ekip satırı planlanan işin toplamını gösteriyor
+  (`Total Work`); `cell_create="1"` ile boş hücreye çift tıklama iş formunu
+  hücrenin tarihleriyle açıyor.
+- `decoration-danger` (iptal) ve `decoration-warning` (taslak) durum renklerine
+  ek halka olarak eklendi. README'de soft_gantt test sayıları güncellendi
+  (31/169 → 40/214).
 
 ## [field_operation: 19.0.2.8.1] — 2026-11-08
 
@@ -2654,76 +2752,3 @@ P0 yoktu (kurulum EXIT=0, `post_init_hook` idempotent); **9 P1** kapatıldı:
 ### Kaldırıldı
 - Git izlemesinden çıkarıldı: 7 modülde `i18n/tr.mo` (Odoo `.po`'dan üretir, kaynak dosya değildir).
   Dosyalar diskte kaldı; geçmiş yeniden yazılmadı.
-
-## Bilinen açık maddeler (kod değişikliği onayı bekliyor)
-
-- **P0 (gizlilik):** `field_operation_agreement/data/{sample,demo}_agreement_template.xml` içinde
-  gerçek müşteri verisi var (şirket ünvanı, telefon, VKN, e-posta, sokak adresleri).
-- `field_operation_map/data/ir_actions_server.xml` — 0 byte, manifest `data` listesinde kayıtlı değil.
-- Bulgu / teknik borç takibi README'lerin dışında tutulur (repo içinde bulgu listesi yoktur):
-  `field_operation_machine` cron'unun `for rec in self` ile çalışması, `field_operation_pest` PDF ve
-  e-posta şablonlarının manifest dışında olması, `field_operation_map` JS katmanının yüklenmemesi gibi
-  maddeler dahil (satır kanıtlı liste için iç rapora bakınız).
-- `field_operation_gantt` lisansı: **AGPL-3** (07 raporundaki GPL-2 + gömülü dhtmlxGantt 2026-10-07'de
-  kaldırıldı; sürüm tablosundaki `GPL-2` girdisi 2026-10-11'de düzeltildi).
-- **Operasyonel not (`view_mode` düzeltmesi):** `uzman_v19_test`'te kurulu `field_operation_gantt` kopyası
-  düzeltmeden **önceki** kodu çalıştırıyor (tam-dize yazımı). Yeni davranış için o DB'de
-  `-u field_operation_gantt` (ve harita kuruluysa `-u field_operation_map`) gerekir — o DB'ye sorulmadan
-  dokunulmadı.
-- `field_operation_stock` (inceleme raporu: `field_operation_stock_inceleme_2026-10-11.md`): P0'lar
-  düzeltildi; **karar bekleyen** açık maddeler — çok şirket `ir.rule` yok ve manager ACL
-  `base.group_system` · `done` sarf satırı silinebiliyor · satır formundaki `Confirm` stok hareketi
-  üretmediği hâlde maliyete giriyor (tek akışa indirilsin mi?) · `unit_price`/`subtotal` Float
-  (Monetary olmalı, şema değişikliği → sürüm artışı) · `i18n/` boş, etiketler TR/EN karışık ·
-  onay akışındaki kör `except Exception` (ruff BLE001/B904) gerçek hatayı yutuyor.
-
-## Güncel modül sürümleri
-
-| Modül | Sürüm | Lisans | Manifest adı |
-|---|---|---|---|
-| `field_operation` | `19.0.2.4.0` | AGPL-3 | Field Operation |
-| `field_operation_agreement` | `19.0.1.0.0` | AGPL-3 | Field Operation Agreement |
-| `field_operation_attendance` | `19.0.1.0.0` | AGPL-3 | Field Operation Attendance Report |
-| `field_operation_contract` | `19.0.1.0.10` | AGPL-3 | Field Operation Contract Management |
-| `field_operation_contract_repeat` | `19.0.1.0.0` | AGPL-3 | Field Operation Contract Repeat Wizard |
-| `field_operation_contractor` | `19.0.1.0.0` | AGPL-3 | Field Operation Contractor |
-| `field_operation_disinfect` | `19.0.1.2.0` | AGPL-3 | Field Operation Disinfect Form |
-| `field_operation_forms` | `19.0.1.0.1` | AGPL-3 | Field Operation Forms |
-| `field_operation_forms_disinfect` | `19.0.1.2.0` | AGPL-3 | Field Operation Forms Disinfect |
-| `field_operation_forms_pest` | `19.0.1.2.0` | AGPL-3 | Field Operation Forms Pest |
-| ~~`field_operation_forms_ext`~~ | — | — | **Kaldırıldı (2026-10-12):** servis formu kısayolları `field_operation_geolocation` (harita/konum) ve `field_operation_whatsapp` (WhatsApp) modüllerine taşındı |
-| `field_operation_gantt` | `19.0.1.0.0` | AGPL-3 | Field Operation Gantt |
-| `field_operation_geolocation` | `19.0.1.2.0` | AGPL-3 | Field Operation Geolocation |
-| `field_operation_inspection` | `19.0.1.0.0` | AGPL-3 | Field Operation Inspection Template |
-| `field_operation_invoice` | `19.0.1.0.0` | AGPL-3 | Field Operation Invoice |
-| `field_operation_machine` | `19.0.1.0.0` | AGPL-3 | Field Operation Machine |
-| `field_operation_map` | `19.0.1.0.0` | AGPL-3 | Field Operation Map |
-| `field_operation_pest` | `19.0.1.2.0` | AGPL-3 | Field Operation Pest Form |
-| `field_operation_resequence` | `19.0.1.0.0` | AGPL-3 | Field Operation Resequence |
-| `field_operation_sale` | `19.0.1.0.0` | AGPL-3 | Field Operation Sale |
-| `field_operation_stock` | `19.0.1.0.0` | AGPL-3 | Field Operation Stock |
-| `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
-| `field_operation_worker` | `19.0.1.0.0` | AGPL-3 | Field Operation Worker |
-
-## Commit geçmişi
-
-```
-7dff823 feat(field_operation_geolocation,field_operation_whatsapp): own the service form shortcuts
-5403ba5 feat(field_operation_whatsapp): port the module in with its P1 fixes
-8512656 fix(forms_portal): drop avatar block bound to undefined 'operation' variable
-86eb052 feat(field_operation): show service counter as contact stat badge (19.0.2.3.0)
-34bb91b fix(portal): module-owned sidebar class + has_access() instead of deprecated check_access_rights
-5b8fd59 fix(field_operation): portal, pdf, wizard and kanban fixes + tests (19.0.2.2.0)
-0eaae69 docs: sync module READMEs and app description with current tree
-88a328c chore(cleanup): remove dead assets, templates and ACL files from 4 modules
-97c062f feat(disinfect): define field.disinfect sequence and use it for empty names
-de7806a fix(gantt): export uninstall_hook and clear view_mode via ORM
-3667f75 docs(readme): drop technical-debt section from module READMEs
-b5e0297 docs: add root CHANGELOG.md with module version table
-aa9377a docs(description): add Odoo Apps description page for all 21 modules
-038b35f docs: add per-module README for all 21 modules (code-derived, Turkish)
-40bb185 chore(manifest): unify metadata (contributors, images, 5-part versions)
-2db12d6 chore(gitignore): ignore generated .mo files and tooling caches
-2640af8 chore: baseline import of remaining 20 field_operation modules
-ece53e6 Initial import: field_operation module (Odoo 19)
-```

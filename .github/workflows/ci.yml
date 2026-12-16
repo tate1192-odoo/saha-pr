@@ -24,6 +24,8 @@ jobs:
           python-version: "3.12"
       - name: ruff kur
         run: python3 -m pip install --quiet ruff==0.13.0
+      - name: CHANGELOG surum tablosu ve kayit denetimi (bloklayici)
+        run: python3 scripts/changelog_check.py --check
       - name: Degisen dosyalarda lint (bloklayici)
         shell: bash
         run: |
