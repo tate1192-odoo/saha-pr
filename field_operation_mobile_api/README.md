@@ -1,4 +1,8 @@
-# Field Operation Mobile
+# Field Operation Mobile API
+
+> Teknik modül adı `field_operation_mobile_api`. `saha-mobil` deposundaki
+> `/saha` PWA'sı `field_operation_mobile` adıyla ayrı bir modüldür; bu modül
+> token'lı JSON API'sini (`/api/mobile/v1`) sağlar.
 
 Saha mobil uygulaması (`tate1192/saha-mobile-app`) için token tabanlı JSON API.
 Odoo 19 uçları `/api/mobile/v1` altında; oturum, iş kaydı ve şema güdümlü
@@ -71,7 +75,7 @@ JWT'sini kendisi imzalar (`requests` + `cryptography`).
 - `field_operation_machine` kuruluysa her işte makine alanları (`alarm_number`,
   `machine_fault`, garanti alanları; web formunda tip kapısı yok).
 - Modül kurulu değilse alan modelde olmadığı için `fields_get` onu düşürür,
-  satır modeli de `lines` içine girmez; `field_operation_mobile` servis
+  satır modeli de `lines` içine girmez; `field_operation_mobile_api` servis
   modüllerine import/bağımlılık ile bağlanmaz.
 
 `POST /jobs/<id>` gövdesi `{"values": {...}, "lines": [{"field": "...",
@@ -91,7 +95,7 @@ kaydetme ile aynıdır.
 - Login denemeleri (login + IP başına 15 dakikada 10 hata) kilitlenir; kayıtlar
   bir gün sonra temizlenir.
 - CORS varsayılan kapalı. Web istemcisi için
-  `field_operation_mobile.cors_origins` sistem parametresine virgülle ayrılmış
+  `field_operation_mobile_api.cors_origins` sistem parametresine virgülle ayrılmış
   origin listesi yazılır.
 - Kayıt kuralları delinmez: istek kullanıcının env'ine geçirilir
   (`request.update_env(user=user)`), böylece saha personeli yalnızca kendi
@@ -125,14 +129,14 @@ kullanıcıya sorabilir. Başlık/alan gönderilmezse davranış eskisi gibi sü
 ## Kurulum
 
 ```bash
-odoo-bin -c odoo.conf -d <db> -i field_operation_mobile --stop-after-init
+odoo-bin -c odoo.conf -d <db> -i field_operation_mobile_api --stop-after-init
 ```
 
 Testler:
 
 ```bash
-odoo-bin -c odoo.conf -d <db> -u field_operation_mobile \
-  --test-enable --test-tags=/field_operation_mobile --stop-after-init
+odoo-bin -c odoo.conf -d <db> -u field_operation_mobile_api \
+  --test-enable --test-tags=/field_operation_mobile_api --stop-after-init
 ```
 
 ## Görünürlük

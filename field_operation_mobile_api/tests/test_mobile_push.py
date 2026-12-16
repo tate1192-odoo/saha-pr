@@ -214,7 +214,7 @@ class TestFieldOperationMobilePushSend(PushCase):
     def _run(self, responses):
         """Run the send cron with a mocked FCM; returns the mocked ``post``."""
         posts = patch(
-            "odoo.addons.field_operation_mobile.models.push_fcm.requests.post"
+            "odoo.addons.field_operation_mobile_api.models.push_fcm.requests.post"
         ).start()
         self.addCleanup(patch.stopall)
         side_effects = []
@@ -292,7 +292,7 @@ class TestFieldOperationMobilePushSend(PushCase):
         message = self._queued()
         with (
             patch(
-                "odoo.addons.field_operation_mobile.models.push_fcm.requests.post"
+                "odoo.addons.field_operation_mobile_api.models.push_fcm.requests.post"
             ) as posts,
             patch.object(
                 type(self.env["field.operation.push.fcm"]),

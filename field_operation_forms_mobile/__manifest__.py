@@ -10,7 +10,7 @@
     "license": "AGPL-3",
     "sequence": 121,
     "depends": [
-        "field_operation_mobile",
+        "field_operation_mobile_api",
         "field_operation_forms",
     ],
     # Bu modul model/view/menu tanimlamiyor: kuyruk ucu mevcut kayitlar uzerinde

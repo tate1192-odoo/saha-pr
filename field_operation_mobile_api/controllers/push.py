@@ -1,4 +1,4 @@
-# field_operation_mobile/controllers/push.py
+# field_operation_mobile_api/controllers/push.py
 
 from odoo import http
 from odoo.http import request

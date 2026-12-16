@@ -1,4 +1,4 @@
-# field_operation_mobile/models/push_fcm.py
+# field_operation_mobile_api/models/push_fcm.py
 
 """FCM HTTP v1 sender: Odoo signs the service-account JWT and posts itself.
 
