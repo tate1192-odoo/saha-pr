@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_field_operation_pest_ipm_report_wizard_form"
+            model="ir.ui.view">
+        <field name="name">field.operation.pest.ipm.wizard.form</field>
+        <field name="model">field.operation.pest.ipm.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Pest Control IPM Trend Report">
+                <group>
+                    <group name="period">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="group_by"/>
+                    </group>
+                    <group name="filters">
+                        <field name="site_ids" widget="many2many_tags"/>
+                        <field name="pest_type_ids" widget="many2many_tags"
+                               options="{'color_field': 'color'}"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="detection_count"/>
+                    <field name="exceedance_count"/>
+                </group>
+                <footer>
+                    <button name="action_print_pdf" type="object"
+                            string="Print PDF" class="btn-primary"
+                            data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_report_wizard"
+            model="ir.actions.act_window">
+        <field name="name">IPM Trend Report</field>
+        <field name="res_model">field.operation.pest.ipm.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
+    </record>
+
+</odoo>

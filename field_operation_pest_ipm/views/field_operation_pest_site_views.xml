@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_field_operation_pest_site_list" model="ir.ui.view">
+        <field name="name">field.operation.pest.site.list</field>
+        <field name="model">field.operation.pest.site</field>
+        <field name="arch" type="xml">
+            <list string="IPM Sites">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="address" optional="show"/>
+                <field name="station_count"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_site_form" model="ir.ui.view">
+        <field name="name">field.operation.pest.site.form</field>
+        <field name="model">field.operation.pest.site</field>
+        <field name="arch" type="xml">
+            <form string="IPM Site">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_stations" type="object"
+                                class="oe_stat_button" icon="fa-map-marker">
+                            <field name="station_count" widget="statinfo"
+                                   string="Stations"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Factory A"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="address"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Stations" name="stations">
+                            <field name="station_ids" context="{'default_site_id': id}">
+                                <list editable="bottom">
+                                    <field name="name" readonly="1"/>
+                                    <field name="station_type"/>
+                                    <field name="location"/>
+                                    <field name="activity_threshold"/>
+                                    <field name="detection_count" optional="show"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Floor Plan" name="floor_plan">
+                            <field name="floor_plan" widget="image"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_site_search" model="ir.ui.view">
+        <field name="name">field.operation.pest.site.search</field>
+        <field name="model">field.operation.pest.site</field>
+        <field name="arch" type="xml">
+            <search string="IPM Sites">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="address"/>
+                <filter name="group_partner" string="Customer"
+                        context="{'group_by': 'partner_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_sites" model="ir.actions.act_window">
+        <field name="name">IPM Sites</field>
+        <field name="res_model">field.operation.pest.site</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_field_operation_pest_site_search"/>
+        <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a customer site to place the IPM monitoring stations.
+            </p>
+        </field>
+    </record>
+
+</odoo>

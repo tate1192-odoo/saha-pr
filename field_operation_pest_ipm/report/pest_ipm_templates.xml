@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="pest_ipm_trend_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <t t-set="data" t-value="wizard._get_trend_data()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mt-0">Pest Control IPM Trend Report</h2>
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <strong>Period:</strong>
+                                <span t-field="wizard.date_from"/>
+                                -
+                                <span t-field="wizard.date_to"/>
+                            </div>
+                            <div class="col-3">
+                                <strong>Group By:</strong>
+                                <span t-out="dict(wizard._fields['group_by'].selection).get(wizard.group_by)"/>
+                            </div>
+                            <div class="col-5">
+                                <strong>Sites:</strong>
+                                <span t-out="data['scope']['sites']"/>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-3">
+                                <strong>Detections:</strong>
+                                <span t-out="data['totals']['detections']"/>
+                            </div>
+                            <div class="col-3">
+                                <strong>Pest Count:</strong>
+                                <span t-out="data['totals']['count']"/>
+                            </div>
+                            <div class="col-3">
+                                <strong>Over Threshold:</strong>
+                                <span t-out="data['totals']['exceedances']"/>
+                            </div>
+                            <div class="col-3">
+                                <strong>Stations:</strong>
+                                <span t-out="data['totals']['stations']"/>
+                            </div>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                            <h3 class="mt-4">Pest Count per Period and Pest Type</h3>
+                            <table class="table table-sm table-bordered o_main_table">
+                                <thead>
+                                    <tr>
+                                        <th>Period</th>
+                                        <th class="text-end" t-foreach="data['types']" t-as="type_col">
+                                            <span t-out="type_col['name']"/>
+                                        </th>
+                                        <th class="text-end">Detections</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['periods']" t-as="period">
+                                        <td><span t-out="period['label']"/></td>
+                                        <td class="text-end" t-foreach="data['types']" t-as="type_cell">
+                                            <span t-out="type_cell['counts'].get(period['key'], 0)"/>
+                                        </td>
+                                        <td class="text-end"><span t-out="period['detections']"/></td>
+                                        <td class="text-end"><span t-out="period['total']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted small"
+                               t-if="not data['types']">
+                                No pest detection in the selected period.
+                            </p>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                            <h3 class="mt-4">Pest Type Distribution</h3>
+                            <table t-if="data['types']"
+                                   class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Pest Type</th>
+                                        <th class="text-end">Detections</th>
+                                        <th class="text-end">Pest Count</th>
+                                        <th class="text-end">Share (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['types']" t-as="row">
+                                        <td><span t-out="row['name']"/></td>
+                                        <td class="text-end"><span t-out="row['detections']"/></td>
+                                        <td class="text-end"><span t-out="row['total']"/></td>
+                                        <td class="text-end"><span t-out="'%.1f' % row['share']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted small" t-if="not data['types']">
+                                No pest type distribution to show.
+                            </p>
+                        </div>
+
+                        <div style="page-break-inside: avoid;">
+                            <h3 class="mt-4">Threshold Exceeded</h3>
+                            <table t-if="data['exceedances']"
+                                   class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Site</th>
+                                        <th>Station</th>
+                                        <th>Pest Type</th>
+                                        <th class="text-end">Count</th>
+                                        <th class="text-end">Threshold</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['exceedances']" t-as="row">
+                                        <td><span t-out="row['date']"/></td>
+                                        <td><span t-out="row['site']"/></td>
+                                        <td><span t-out="row['station']"/></td>
+                                        <td><span t-out="row['pest_type']"/></td>
+                                        <td class="text-end"><span t-out="row['count']"/></td>
+                                        <td class="text-end"><span t-out="row['threshold']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted small" t-if="not data['exceedances']">
+                                No detection above its station threshold in the period.
+                            </p>
+                        </div>
+
+                        <p class="text-muted small">
+                            Printed by <span t-out="wizard.create_uid.name"/>
+                            on <span t-out="wizard.create_date.strftime('%d.%m.%Y %H:%M')"/>.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

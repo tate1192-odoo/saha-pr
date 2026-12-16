@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Reference of the monitoring stations (field.operation.pest.station.name). -->
+    <record id="seq_field_pest_station" model="ir.sequence">
+        <field name="name">Field Pest IPM Station</field>
+        <field name="code">field.pest.station</field>
+        <field name="prefix">IPM-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

@@ -40,6 +40,32 @@ Biçim: [tutulan sürüm] — tarih — commit — açıklama
   geçti; canlı FCM'e karşı sahte FID ile OAuth2 token alındı ve FCM
   `UNREGISTERED` yanıtı doğru sınıflandırıldı.
 
+## [field_operation_pest_ipm: 19.0.1.0.0] — 2026-12-16 — (bu commit)
+
+### Yeni modül: IPM izleme katmanı (tesis, istasyon, tespit, eşik, trend)
+
+- `field.operation.pest.site`: müşteri tesisi, adres, kroki/kat planı görseli,
+  istasyon sayacı; müşteri + ad başına tekillik.
+- `field.operation.pest.station`: `IPM-` sequence referansı, tip (yem/yapışkan/
+  ışık/feromon/diğer), kroki üzerinde yüzde konum (0-100 constrain), aktivite
+  eşiği, hedef zararlı türleri, `IPM-STATION:<ref>` QR kodu, tespit sayacı.
+- `field.operation.pest.detection`: istasyon/site/müşteri/firma ilişkileri,
+  opsiyonel `field.operation` servis bağlantısı, zararlı türü, tarih, adet (>0),
+  eşik aşımı (`count > station.activity_threshold`, stored compute; eşik
+  değişince güncellenir), şiddet, fotoğraf, koordinat, aksiyon/öneri.
+- Menüler: IPM Sites / Monitoring Stations / IPM Detections / Threshold
+  Exceeded / IPM Trend Analysis (list-pivot-graph) / IPM Trend Report.
+- `field.operation.pest.ipm.wizard` + PDF: dönem × zararlı türü matrisi, tür
+  dağılımı, tespit/adet/eşik aşımı/istasyon özetleri, eşik aşan son 10 tespit;
+  ay/çeyrek/yıl gruplama, site ve tür filtresi, boş dönemler sıfır görünür.
+- Güvenlik: worker/user/manager ACL'leri (worker tesis/istasyon salt-okunur,
+  tespit yazabilir), üç modelde multi-company record rule, action `group_ids`.
+- i18n: 119/119 Türkçe çeviri (`i18n/tr.po`), placeholder uyuşmazlığı yok.
+- Doğrulama: uzman kopyası probe DB'de `-i`/`-u field_operation_pest_ipm
+  --test-enable --test-tags /field_operation_pest_ipm` → 12 test, 0 failed,
+  0 error; ruff check temiz; XML/py/manifest kontrolleri geçti; TR alan/action
+  çevirileri DB'de doğrulandı.
+
 ## [field_operation_mobile: 19.0.1.2.0] — 2026-12-14 — (bu commit)
 
 ### İş şeması servis modüllerine göre gelir; mobil iş kaydı yazma ucu

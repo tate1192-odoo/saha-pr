@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_field_operation_pest_ipm_pivot" model="ir.ui.view">
+        <field name="name">field.operation.pest.detection.ipm.pivot</field>
+        <field name="model">field.operation.pest.detection</field>
+        <field name="priority" eval="30"/>
+        <field name="arch" type="xml">
+            <pivot string="Pest IPM Trend" sample="0">
+                <field name="pest_type_id" type="row"/>
+                <field name="detection_date" type="col" interval="month"/>
+                <field name="count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_ipm_graph" model="ir.ui.view">
+        <field name="name">field.operation.pest.detection.ipm.graph</field>
+        <field name="model">field.operation.pest.detection</field>
+        <field name="priority" eval="30"/>
+        <field name="arch" type="xml">
+            <graph string="Pest IPM Trend" type="bar" sample="0">
+                <field name="detection_date" interval="month"/>
+                <field name="pest_type_id"/>
+                <field name="count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_detection_list" model="ir.ui.view">
+        <field name="name">field.operation.pest.detection.list</field>
+        <field name="model">field.operation.pest.detection</field>
+        <field name="arch" type="xml">
+            <list string="IPM Detections" decoration-danger="is_over_threshold">
+                <field name="detection_date"/>
+                <field name="station_id"/>
+                <field name="site_id" optional="show"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="pest_type_id"/>
+                <field name="count"/>
+                <field name="activity_threshold"/>
+                <field name="is_over_threshold"/>
+                <field name="severity" widget="badge"
+                       decoration-info="severity == 'low'"
+                       decoration-warning="severity == 'medium'"
+                       decoration-danger="severity == 'high'"/>
+                <field name="operation_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_detection_form" model="ir.ui.view">
+        <field name="name">field.operation.pest.detection.form</field>
+        <field name="model">field.operation.pest.detection</field>
+        <field name="arch" type="xml">
+            <form string="IPM Detection">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="station_id"/>
+                            <field name="site_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="operation_id"
+                                   domain="[('service_type_id.type', '=', 'pest')]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="detection_date"/>
+                            <field name="pest_type_id"/>
+                            <field name="count"/>
+                            <field name="activity_threshold" readonly="1"/>
+                            <field name="is_over_threshold" readonly="1"/>
+                            <field name="severity"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="photo" widget="image"/>
+                        <group>
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="action_taken"/>
+                        <field name="recommendation"/>
+                        <field name="note"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_detection_search" model="ir.ui.view">
+        <field name="name">field.operation.pest.detection.search</field>
+        <field name="model">field.operation.pest.detection</field>
+        <field name="arch" type="xml">
+            <search string="IPM Detections">
+                <field name="name"/>
+                <field name="station_id"/>
+                <field name="site_id"/>
+                <field name="partner_id"/>
+                <field name="pest_type_id"/>
+                <field name="detection_date"/>
+                <filter name="filter_period" string="Period" date="detection_date"/>
+                <separator/>
+                <filter name="filter_over_threshold" string="Over Threshold"
+                        domain="[('is_over_threshold', '=', True)]"/>
+                <separator/>
+                <filter name="group_site" string="Site"
+                        context="{'group_by': 'site_id'}"/>
+                <filter name="group_station" string="Station"
+                        context="{'group_by': 'station_id'}"/>
+                <filter name="group_pest_type" string="Pest Type"
+                        context="{'group_by': 'pest_type_id'}"/>
+                <filter name="group_partner" string="Customer"
+                        context="{'group_by': 'partner_id'}"/>
+                <filter name="group_month" string="Month"
+                        context="{'group_by': 'detection_date:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_detections" model="ir.actions.act_window">
+        <field name="name">IPM Detections</field>
+        <field name="res_model">field.operation.pest.detection</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_field_operation_pest_detection_search"/>
+        <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record pest detections found on the monitoring stations.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_trend" model="ir.actions.act_window">
+        <field name="name">IPM Trend Analysis</field>
+        <field name="res_model">field.operation.pest.detection</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="view_field_operation_pest_detection_search"/>
+        <field name="context">{'pivot_measures': ['count', '__count__'],
+            'pivot_row_groupby': ['pest_type_id'],
+            'pivot_column_groupby': ['detection_date:month'],
+            'graph_measure': 'count',
+            'graph_groupbys': ['detection_date:month', 'pest_type_id']}</field>
+        <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_trend_view_list"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="0"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_field_operation_pest_detection_list"/>
+        <field name="act_window_id" ref="action_field_operation_pest_ipm_trend"/>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_trend_view_pivot"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_field_operation_pest_ipm_pivot"/>
+        <field name="act_window_id" ref="action_field_operation_pest_ipm_trend"/>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_trend_view_graph"
+            model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_field_operation_pest_ipm_graph"/>
+        <field name="act_window_id" ref="action_field_operation_pest_ipm_trend"/>
+    </record>
+
+    <record id="action_field_operation_pest_ipm_exceeded" model="ir.actions.act_window">
+        <field name="name">Threshold Exceeded</field>
+        <field name="res_model">field.operation.pest.detection</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_field_operation_pest_detection_search"/>
+        <field name="domain">[('is_over_threshold', '=', True)]</field>
+        <field name="context">{'search_default_filter_over_threshold': 1}</field>
+        <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                No detection above its station threshold in this period.
+            </p>
+        </field>
+    </record>
+
+</odoo>
