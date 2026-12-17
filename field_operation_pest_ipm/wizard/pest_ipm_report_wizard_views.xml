@@ -14,6 +14,7 @@
                         <field name="group_by"/>
                     </group>
                     <group name="filters">
+                        <field name="partner_ids" widget="many2many_tags"/>
                         <field name="site_ids" widget="many2many_tags"/>
                         <field name="pest_type_ids" widget="many2many_tags"
                                options="{'color_field': 'color'}"/>

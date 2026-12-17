@@ -72,9 +72,11 @@ class FieldOperationPestDetection(models.Model):
     )
     activity_threshold = fields.Integer(
         string="Threshold",
-        related="station_id.activity_threshold",
-        store=True,
+        readonly=True,
+        copy=False,
         index=True,
+        help="Station activity threshold at the time the detection was recorded; "
+        "later station threshold changes do not rewrite history.",
     )
     is_over_threshold = fields.Boolean(
         string="Over Threshold",
@@ -117,3 +119,22 @@ class FieldOperationPestDetection(models.Model):
         for detection in self:
             if detection.count <= 0:
                 raise ValidationError(_("Detection count must be greater than zero."))
+
+    @api.constrains("operation_id")
+    def _check_operation_service_type(self):
+        for detection in self:
+            service = detection.operation_id
+            if service and service.service_type_id.type != "pest":
+                raise ValidationError(
+                    _("The linked service must be a pest control service.")
+                )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Snapshot the station threshold so later threshold edits keep history."""
+        station_model = self.env["field.operation.pest.station"]
+        for vals in vals_list:
+            if "activity_threshold" not in vals and vals.get("station_id"):
+                station = station_model.browse(vals["station_id"])
+                vals["activity_threshold"] = station.activity_threshold
+        return super().create(vals_list)

@@ -39,7 +39,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
 | `field_operation_pest_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest Common |
-| `field_operation_pest_ipm` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest IPM |
+| `field_operation_pest_ipm` | `19.0.1.1.0` | AGPL-3 | Field Operation Pest IPM |
 | `field_operation_repeat` | `19.0.1.1.0` | AGPL-3 | Field Operation Repeat |
 | `field_operation_report` | `19.0.1.2.0` | AGPL-3 | Field Operation Report |
 | `field_operation_resequence` | `19.0.1.0.0` | AGPL-3 | Field Operation Resequence |
@@ -102,6 +102,45 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
   forms_pest/disinfect kurulu) `--test-tags=/field_operation_mobile` → 59 test
   geçti; canlı FCM'e karşı sahte FID ile OAuth2 token alındı ve FCM
   `UNREGISTERED` yanıtı doğru sınıflandırıldı.
+
+## [field_operation_pest_ipm: 19.0.1.1.0] — 2026-12-17 — #123
+
+### IPM analizi müşteri/lokasyon bazlı; zararlı alt türleri; denetim düzeltmeleri
+
+- **Analiz müşteri ve lokasyon bazlı**: `IPM Trend Analysis` pivot/graph satırları
+  `partner_id` → `site_id`, dönem sütunu ay; PDF ana tablosu müşteri (alt toplam) →
+  lokasyon satırları × dönem sütunları (adet, tespit, eşik aşımı, istasyon, toplam).
+  Kağıt formatı A4 yatay. Sihirbaza `partner_ids` (Müşteriler) filtresi eklendi;
+  başlıkta müşteri, tesis ve zararlı türü kapsamı görünür.
+- **Zararlı türü alt kırılımı**: `field.operation.pest.type` bu modül içinde
+  `_inherit` ile iki seviyeli hiyerarşi kazandı (`parent_id` / `child_ids`,
+  görünen ad `Fare / Lağım faresi`, self-parent ve üçüncü seviye constraint'i).
+  Paylaşımlı `field_operation_pest_common` değişmedi. Tür dağılımı tablosu üst tür
+  altında toplanır (alt tür toplamı + üst türe doğrudan girilenler), alt tür
+  satırları girintili; sihirbaz tür filtresi üst tür seçilince `child_of` ile alt
+  türleri kapsar.
+- **Eşik anlık görüntüsü**: `detection.activity_threshold` related yerine tespit
+  anındaki değeri saklar; istasyon eşiği sonradan değişince eski tespitlerin eşiği
+  ve `is_over_threshold` bayrağı değişmez.
+- **Güvenlik**: `service_group_worker` ACL satırları kaldırıldı (menüler zaten
+  `service_group_all`); saha çalışanı IPM modellerine erişemez.
+- **Silme koruması**: istasyonu olan tesis silinmek istenirse `UserError` (arşivle);
+  cascade silme artık kullanıcı hatasına dönüşür.
+- **Tekillik**: istasyon referansı `unique(name)` (QR çakışması biter); tesis adı
+  tekilliği yalnız aktif kayıtlar arasında (`UniqueIndex ... WHERE active IS TRUE`,
+  eski constraint pre-migrate ile düşürülür) — arşivli ad yeniden kullanılabilir.
+- **Diğer düzeltmeler**: `operation_id` için server-side pest servis constraint'i
+  (+ iç liste domain'i); `detection_count` etiketi `Detection Count` (aynı etiket
+  uyarısı bitti); istasyon `create` placeholder karşılaştırması yerine boş/eksik
+  adda sequence; PDF'te "Group By" etiketi `_description_selection` ile çevriliyor;
+  eşik aşım tablosu kısaltıldığında "Showing the latest N of M" notu; eşik aşım
+  tablosuna Customer kolonu.
+- **i18n**: 138/138 Türkçe çeviri, pot/po msgid kümeleri eşit, placeholder
+  uyuşmazlığı 0.
+- **Doğrulama**: probe DB kopyası `-u` (migration dahil) ve sıfır DB `-i` üzerinde
+  `--test-enable --test-tags /field_operation_pest_ipm` → 18 test, 0 failed,
+  0 error; ruff check/format temiz; XML parse 10/10; TR etiketler DB'de doğrulandı
+  (`parent_id` → "Üst Tür", rapor şablonu "Müşteri / Lokasyon").
 
 ## [field_operation_pest_ipm: 19.0.1.0.0] — 2026-12-16 — #121 (71fd6d3)
 

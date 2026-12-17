@@ -73,7 +73,8 @@
                                     <field name="activity_threshold" readonly="1"/>
                                     <field name="severity"/>
                                     <field name="is_over_threshold" widget="boolean"/>
-                                    <field name="operation_id" optional="hide"/>
+                                    <field name="operation_id" optional="hide"
+                                           domain="[('service_type_id.type', '=', 'pest')]"/>
                                 </list>
                             </field>
                         </page>

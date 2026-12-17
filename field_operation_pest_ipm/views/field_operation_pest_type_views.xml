@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_field_operation_pest_type_form_ipm" model="ir.ui.view">
+        <field name="name">field.operation.pest.type.form.ipm</field>
+        <field name="model">field.operation.pest.type</field>
+        <field name="inherit_id"
+               ref="field_operation_pest_common.field_operation_pest_type_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group/field[@name='name']" position="after">
+                <field name="parent_id"/>
+                <field name="child_ids">
+                    <list editable="bottom">
+                        <field name="name"/>
+                        <field name="sequence"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_type_list_ipm" model="ir.ui.view">
+        <field name="name">field.operation.pest.type.list.ipm</field>
+        <field name="model">field.operation.pest.type</field>
+        <field name="inherit_id"
+               ref="field_operation_pest_common.field_operation_pest_type_list_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='name']" position="after">
+                <field name="parent_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_field_operation_pest_type_search_ipm" model="ir.ui.view">
+        <field name="name">field.operation.pest.type.search.ipm</field>
+        <field name="model">field.operation.pest.type</field>
+        <field name="inherit_id"
+               ref="field_operation_pest_common.field_operation_pest_type_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search/field[@name='name']" position="after">
+                <field name="parent_id"/>
+                <filter name="filter_top_level" string="Top Level"
+                        domain="[('parent_id', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

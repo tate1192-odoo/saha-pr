@@ -1,23 +1,30 @@
 """Tests for the pest control IPM layer.
 
 Each test pins a decision the IPM analysis relies on:
-* stations get a sequence reference and their QR payload follows the name;
+* stations get a unique sequence reference and their QR payload follows the name;
 * station position stays inside the floor plan percentages;
-* the over-threshold flag is stored, follows the count and the station
-  threshold change;
-* detections keep the site, customer and company of their station;
-* the IPM trend wizard zero-fills quiet periods, groups by quarter, filters
-  by site and pest type, and renders its PDF template with real data.
+* the over-threshold flag is stored and compares the count with the threshold
+  snapshotted when the detection was recorded;
+* detections keep the site, customer and company of their station and reject
+  non-pest services;
+* pest types form a two-level hierarchy whose subtypes roll up under the parent;
+* the IPM trend wizard zero-fills quiet periods, groups by quarter, filters by
+  customer, site and pest type (parent includes subtypes), builds customer and
+  location rows, and renders its HTML report with real data;
+* worker users have no IPM access, sites with stations cannot be deleted and
+  archived site names can be reused.
 """
 
 import uuid
 from datetime import date
 
 from lxml import etree
+from psycopg2 import IntegrityError
 
 from odoo import fields
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import mute_logger
 from odoo.tools.safe_eval import safe_eval
 
 
@@ -110,7 +117,7 @@ class TestPestIpm(TransactionCase):
         self.assertEqual(station.position_y, 0.0)
 
     # -------------------------------------------------------------- threshold
-    def test_04_threshold_flag_is_stored_and_follows_changes(self):
+    def test_04_threshold_is_snapshotted_on_detection(self):
         station = self._station(activity_threshold=2)
         at_limit = self._detection(station=station, count=2)
         over = self._detection(station=station, count=3)
@@ -119,9 +126,16 @@ class TestPestIpm(TransactionCase):
         self.assertEqual(over.activity_threshold, 2)
 
         station.write({"activity_threshold": 5})
+        over.invalidate_recordset()
+        self.assertTrue(over.is_over_threshold)
+        self.assertEqual(over.activity_threshold, 2)
+
+        later = self._detection(station=station, count=3)
+        self.assertEqual(later.activity_threshold, 5)
+        self.assertFalse(later.is_over_threshold)
+
+        over.write({"count": 2})
         self.assertFalse(over.is_over_threshold)
-        self.assertEqual(over.activity_threshold, 5)
-        self.assertEqual(over.count, 3)
 
     def test_05_detection_count_must_be_positive(self):
         station = self._station()
@@ -147,7 +161,7 @@ class TestPestIpm(TransactionCase):
         self.assertEqual(detection.partner_id, self.other_partner)
         self.assertEqual(detection.company_id, self.company)
 
-    def test_07_detection_links_the_field_operation(self):
+    def test_07_detection_links_only_pest_services(self):
         operation = self.env["field.operation"].create(
             {
                 "subject": "IPM Service",
@@ -157,6 +171,19 @@ class TestPestIpm(TransactionCase):
         )
         detection = self._detection(operation_id=operation.id)
         self.assertEqual(detection.operation_id, operation)
+
+        other_type = self.env["field.operation.type"].create(
+            {"name": f"IPM General Service {uuid.uuid4().hex[:6]}", "type": "general"}
+        )
+        non_pest_service = self.env["field.operation"].create(
+            {
+                "subject": "Non Pest Service",
+                "partner_id": self.partner.id,
+                "service_type_id": other_type.id,
+            }
+        )
+        with self.assertRaises(ValidationError):
+            self._detection(operation_id=non_pest_service.id)
 
     # ----------------------------------------------------------------- wizard
     def test_08_wizard_defaults_and_period_validation(self):
@@ -176,6 +203,7 @@ class TestPestIpm(TransactionCase):
 
     def test_09_trend_data_zero_fills_quiet_periods(self):
         station = self._station(activity_threshold=2)
+        site = station.site_id
         self._detection(
             station=station,
             pest_type=self.pest_type,
@@ -200,19 +228,34 @@ class TestPestIpm(TransactionCase):
             [period["key"] for period in data["periods"]],
             ["2026-01", "2026-02", "2026-03", "2026-04"],
         )
-        self.assertEqual([period["total"] for period in data["periods"]], [1, 4, 0, 0])
+        locations = data["locations"]
+        self.assertEqual([row["kind"] for row in locations], ["customer", "site"])
+        self.assertEqual(locations[0]["name"], self.partner.name)
+        self.assertEqual(locations[1]["name"], site.name)
         self.assertEqual(
-            [period["detections"] for period in data["periods"]], [1, 2, 0, 0]
+            locations[1]["counts"],
+            {"2026-01": 1, "2026-02": 4, "2026-03": 0, "2026-04": 0},
         )
+        self.assertEqual(locations[0]["total"], 5)
+        self.assertEqual(locations[0]["detections"], 3)
+        self.assertEqual(locations[0]["exceedances"], 1)
+        self.assertEqual(locations[0]["stations"], 1)
+        self.assertEqual(locations[1]["total"], 5)
+
         types = {row["name"]: row for row in data["types"]}
         self.assertEqual(types[self.pest_type.name]["total"], 4)
-        self.assertEqual(types[self.pest_type.name]["counts"]["2026-02"], 3)
+        self.assertEqual(types[self.pest_type.name]["detections"], 2)
+        self.assertEqual(types[self.pest_type.name]["share"], 80.0)
         self.assertEqual(types[self.other_pest_type.name]["total"], 1)
+        self.assertEqual(types[self.other_pest_type.name]["share"], 20.0)
         self.assertEqual(data["totals"]["count"], 5)
         self.assertEqual(data["totals"]["detections"], 3)
         self.assertEqual(data["totals"]["exceedances"], 1)
         self.assertEqual(data["totals"]["stations"], 1)
+        self.assertEqual(data["totals"]["sites"], 1)
+        self.assertEqual(data["totals"]["customers"], 1)
         self.assertEqual(len(data["exceedances"]), 1)
+        self.assertEqual(data["exceedances"][0]["customer"], self.partner.name)
         self.assertEqual(data["exceedances"][0]["count"], 3)
         self.assertEqual(data["exceedances"][0]["threshold"], 2)
         self.assertEqual(wizard.detection_count, 3)
@@ -253,10 +296,19 @@ class TestPestIpm(TransactionCase):
             [period["key"] for period in data["periods"]],
             ["2026-Q1", "2026-Q2"],
         )
-        self.assertEqual([period["total"] for period in data["periods"]], [2, 0])
+        self.assertEqual(
+            [period["label"] for period in data["periods"]],
+            ["Q1 2026", "Q2 2026"],
+        )
+        self.assertEqual(data["totals"]["count"], 2)
         self.assertEqual(data["totals"]["detections"], 1)
+        self.assertEqual(data["totals"]["customers"], 1)
         self.assertEqual(len(data["types"]), 1)
         self.assertEqual(data["types"][0]["name"], self.pest_type.name)
+        self.assertEqual(
+            [row["kind"] for row in data["locations"]], ["customer", "site"]
+        )
+        self.assertEqual(data["locations"][1]["name"], site.name)
         self.assertEqual(wizard.detection_count, 1)
 
     def test_11_trend_report_renders(self):
@@ -268,11 +320,18 @@ class TestPestIpm(TransactionCase):
             count=2,
         )
         wizard = self._wizard(date(2026, 10, 1), date(2026, 10, 31))
-        html, report_type = self.env["ir.actions.report"]._render_qweb_html(
-            "field_operation_pest_ipm.pest_ipm_trend_report", wizard.ids
+        html, report_type = (
+            self.env["ir.actions.report"]
+            .with_context(lang="en_US")
+            ._render_qweb_html(
+                "field_operation_pest_ipm.pest_ipm_trend_report", wizard.ids
+            )
         )
         self.assertEqual(report_type, "html")
         self.assertIn(b"Pest Control IPM Trend Report", html)
+        self.assertIn(b"Customer / Location", html)
+        self.assertIn(self.partner.name.encode(), html)
+        self.assertIn(station.site_id.name.encode(), html)
         self.assertIn(self.pest_type.name.encode(), html)
         self.assertIn(station.name.encode(), html)
 
@@ -285,10 +344,8 @@ class TestPestIpm(TransactionCase):
         context = safe_eval(action.context)
         self.assertEqual(context["pivot_measures"], ["count", "__count__"])
         self.assertEqual(context["graph_measure"], "count")
-        self.assertEqual(
-            context["graph_groupbys"],
-            ["detection_date:month", "pest_type_id"],
-        )
+        self.assertEqual(context["pivot_row_groupby"], ["partner_id", "site_id"])
+        self.assertEqual(context["graph_groupbys"], ["partner_id", "site_id"])
         self.assertEqual(
             {view.view_mode for view in action.view_ids},
             {"list", "pivot", "graph"},
@@ -304,6 +361,17 @@ class TestPestIpm(TransactionCase):
             if node.get("type") == "measure"
         ]
         self.assertEqual(measures, ["count"])
+        row_fields = [
+            node.get("name")
+            for node in pivot_arch.iter("field")
+            if node.get("type") == "row"
+        ]
+        self.assertEqual(row_fields, ["partner_id", "site_id"])
+
+        paperformat = self.env.ref(
+            "field_operation_pest_ipm.paperformat_pest_ipm_trend"
+        )
+        self.assertEqual(paperformat.orientation, "Landscape")
 
         exceeded = self.env.ref(
             "field_operation_pest_ipm.action_field_operation_pest_ipm_exceeded"
@@ -314,3 +382,133 @@ class TestPestIpm(TransactionCase):
             menu.parent_id,
             self.env.ref("field_operation.menu_field_operation_root"),
         )
+
+    # ---------------------------------------------------------------- subtype
+    def test_13_pest_subtype_hierarchy_and_rollup(self):
+        suffix = uuid.uuid4().hex[:6]
+        parent_type = self.env["field.operation.pest.type"].create(
+            {"name": f"IPM Rodent {suffix}"}
+        )
+        child_type = self.env["field.operation.pest.type"].create(
+            {"name": f"IPM Sewer Rat {suffix}", "parent_id": parent_type.id}
+        )
+        self.assertEqual(
+            child_type.display_name, f"{parent_type.name} / {child_type.name}"
+        )
+        with self.assertRaises(ValidationError):
+            self.env["field.operation.pest.type"].create(
+                {"name": f"IPM Deep {suffix}", "parent_id": child_type.id}
+            )
+        with self.assertRaises(ValidationError):
+            parent_type.write({"parent_id": parent_type.id})
+
+        station = self._station(activity_threshold=1)
+        self._detection(
+            station=station,
+            pest_type=child_type,
+            detection_date=date(2026, 3, 5),
+            count=4,
+        )
+        wizard = self._wizard(
+            date(2026, 3, 1),
+            date(2026, 3, 31),
+            pest_type_ids=[(6, 0, parent_type.ids)],
+        )
+        data = wizard._get_trend_data()
+        self.assertEqual(wizard.detection_count, 1)
+        types = data["types"]
+        self.assertEqual(
+            [row["name"] for row in types], [parent_type.name, child_type.name]
+        )
+        self.assertEqual([row["level"] for row in types], [0, 1])
+        self.assertEqual(types[0]["total"], 4)
+        self.assertEqual(types[0]["detections"], 1)
+        self.assertEqual(types[0]["share"], 100.0)
+        self.assertEqual(types[1]["total"], 4)
+        self.assertEqual(types[1]["share"], 100.0)
+
+    def test_14_customer_filter_and_customer_rows(self):
+        site = self._site(partner=self.partner)
+        other_site = self._site(partner=self.other_partner)
+        station = self._station(site=site, activity_threshold=0)
+        other_station = self._station(site=other_site, activity_threshold=0)
+        self._detection(station=station, detection_date=date(2026, 4, 2), count=2)
+        self._detection(station=other_station, detection_date=date(2026, 4, 3), count=7)
+        wizard = self._wizard(
+            date(2026, 4, 1),
+            date(2026, 4, 30),
+            partner_ids=[(6, 0, self.other_partner.ids)],
+        )
+        data = wizard._get_trend_data()
+        self.assertEqual(wizard.detection_count, 1)
+        self.assertEqual(data["totals"]["customers"], 1)
+        self.assertEqual(data["totals"]["count"], 7)
+        self.assertEqual(
+            [row["name"] for row in data["locations"]],
+            [self.other_partner.name, other_site.name],
+        )
+        self.assertEqual(data["exceedances"][0]["customer"], self.other_partner.name)
+        self.assertEqual(data["scope"]["customers"], self.other_partner.name)
+
+    # ------------------------------------------------------ security / delete
+    def test_15_worker_has_no_ipm_access(self):
+        worker_group = self.env.ref("field_operation.service_group_worker")
+        worker = self.env["res.users"].create(
+            {
+                "name": "IPM Worker",
+                "login": f"ipm_worker_{uuid.uuid4().hex[:8]}",
+                "group_ids": [(6, 0, worker_group.ids)],
+            }
+        )
+        for model in (
+            "field.operation.pest.site",
+            "field.operation.pest.station",
+            "field.operation.pest.detection",
+        ):
+            with self.assertRaises(AccessError):
+                self.env[model].with_user(worker).search_count([])
+
+    def test_16_site_with_stations_cannot_be_deleted(self):
+        site = self._site()
+        station = self._station(site=site)
+        with self.assertRaises(UserError):
+            site.unlink()
+        self.assertTrue(station.exists())
+        station.unlink()
+        site.unlink()
+
+    def test_17_station_reference_and_site_name_uniqueness(self):
+        station = self._station(name=f"DUP-{uuid.uuid4().hex[:6]}")
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError):
+            self._station(name=station.name)
+
+        site_name = f"IPM Reuse Site {uuid.uuid4().hex[:6]}"
+        site = self._site(name=site_name)
+        with mute_logger("odoo.sql_db"), self.assertRaises(IntegrityError):
+            self._site(name=site_name)
+        site.write({"active": False})
+        self.env.flush_all()
+        reused = self._site(name=site_name)
+        self.assertTrue(reused.active)
+        self.assertNotEqual(reused, site)
+
+    def test_18_report_notes_the_truncated_exceedance_table(self):
+        station = self._station(activity_threshold=0)
+        for day in range(1, 13):
+            self._detection(
+                station=station,
+                detection_date=date(2026, 6, day),
+                count=1,
+            )
+        wizard = self._wizard(date(2026, 6, 1), date(2026, 6, 30))
+        data = wizard._get_trend_data()
+        self.assertEqual(data["totals"]["exceedances"], 12)
+        self.assertEqual(len(data["exceedances"]), 10)
+        html, _report_type = (
+            self.env["ir.actions.report"]
+            .with_context(lang="en_US")
+            ._render_qweb_html(
+                "field_operation_pest_ipm.pest_ipm_trend_report", wizard.ids
+            )
+        )
+        self.assertIn(b"Showing the latest", html)

@@ -27,7 +27,6 @@ class FieldOperationPestStation(models.Model):
         required=True,
         copy=False,
         index=True,
-        default=lambda self: _("New"),
     )
     site_id = fields.Many2one(
         "field.operation.pest.site",
@@ -82,7 +81,7 @@ class FieldOperationPestStation(models.Model):
         "field.operation.pest.detection", "station_id", string="Detections"
     )
     detection_count = fields.Integer(
-        string="Detections", compute="_compute_detection_count"
+        string="Detection Count", compute="_compute_detection_count"
     )
     qr_data = fields.Char(string="QR Data", compute="_compute_qr_code", store=True)
     qr_code = fields.Binary(
@@ -94,6 +93,10 @@ class FieldOperationPestStation(models.Model):
         "CHECK(activity_threshold >= 0)",
         "Activity threshold cannot be negative!",
     )
+    _name_uniq = models.Constraint(
+        "unique(name)",
+        "A monitoring station with this reference already exists!",
+    )
 
     @api.depends("detection_ids")
     def _compute_detection_count(self):
@@ -103,11 +106,7 @@ class FieldOperationPestStation(models.Model):
     @api.depends("name")
     def _compute_qr_code(self):
         for station in self:
-            data = (
-                f"IPM-STATION:{station.name}"
-                if station.name and station.name != _("New")
-                else False
-            )
+            data = f"IPM-STATION:{station.name}" if station.name else False
             station.qr_data = data
             if not data:
                 station.qr_code = False
@@ -133,7 +132,7 @@ class FieldOperationPestStation(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get("name", _("New")) == _("New"):
+            if not vals.get("name"):
                 vals["name"] = self.env["ir.sequence"].next_by_code(
                     "field.pest.station"
                 ) or _("New")

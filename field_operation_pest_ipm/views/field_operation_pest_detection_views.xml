@@ -7,7 +7,8 @@
         <field name="priority" eval="30"/>
         <field name="arch" type="xml">
             <pivot string="Pest IPM Trend" sample="0">
-                <field name="pest_type_id" type="row"/>
+                <field name="partner_id" type="row"/>
+                <field name="site_id" type="row"/>
                 <field name="detection_date" type="col" interval="month"/>
                 <field name="count" type="measure"/>
             </pivot>
@@ -20,8 +21,8 @@
         <field name="priority" eval="30"/>
         <field name="arch" type="xml">
             <graph string="Pest IPM Trend" type="bar" sample="0">
-                <field name="detection_date" interval="month"/>
-                <field name="pest_type_id"/>
+                <field name="partner_id"/>
+                <field name="site_id"/>
                 <field name="count" type="measure"/>
             </graph>
         </field>
@@ -145,10 +146,10 @@
         <field name="view_mode">list,pivot,graph</field>
         <field name="search_view_id" ref="view_field_operation_pest_detection_search"/>
         <field name="context">{'pivot_measures': ['count', '__count__'],
-            'pivot_row_groupby': ['pest_type_id'],
+            'pivot_row_groupby': ['partner_id', 'site_id'],
             'pivot_column_groupby': ['detection_date:month'],
             'graph_measure': 'count',
-            'graph_groupbys': ['detection_date:month', 'pest_type_id']}</field>
+            'graph_groupbys': ['partner_id', 'site_id']}</field>
         <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
     </record>
 
@@ -186,7 +187,7 @@
         <field name="group_ids" eval="[(4, ref('field_operation.service_group_all'))]"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">
-                No detection above its station threshold in this period.
+                No detection is above its station threshold.
             </p>
         </field>
     </record>

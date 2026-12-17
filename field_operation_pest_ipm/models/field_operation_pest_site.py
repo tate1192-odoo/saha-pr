@@ -1,6 +1,7 @@
 # field_operation_pest_ipm/models/field_operation_pest_site.py
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class FieldOperationPestSite(models.Model):
@@ -34,8 +35,8 @@ class FieldOperationPestSite(models.Model):
     active = fields.Boolean(string="Active", default=True)
     note = fields.Text(string="Notes")
 
-    _partner_name_uniq = models.Constraint(
-        "unique(partner_id, name)",
+    _partner_name_active_uniq = models.UniqueIndex(
+        "(partner_id, name) WHERE active IS TRUE",
         "A site with this name already exists for the customer!",
     )
 
@@ -43,6 +44,19 @@ class FieldOperationPestSite(models.Model):
     def _compute_station_count(self):
         for site in self:
             site.station_count = len(site.station_ids)
+
+    def unlink(self):
+        stations = self.env["field.operation.pest.station"].with_context(
+            active_test=False
+        )
+        if stations.search_count([("site_id", "in", self.ids)]):
+            raise UserError(
+                _(
+                    "Sites that still own monitoring stations cannot be deleted; "
+                    "archive the site instead."
+                )
+            )
+        return super().unlink()
 
     def action_view_stations(self):
         self.ensure_one()
