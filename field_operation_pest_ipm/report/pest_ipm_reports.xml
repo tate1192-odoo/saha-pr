@@ -6,13 +6,14 @@
         <field name="default" eval="False"/>
         <field name="format">A4</field>
         <field name="orientation">Landscape</field>
-        <!-- web.external_layout draws the company header/footer inside these
-             margins: 45 - 10 leaves 35mm for the header, 25mm for the footer. -->
-        <field name="margin_top">45</field>
-        <field name="margin_bottom">25</field>
+        <!-- Module-owned header/footer render in the top/bottom margins; the
+             header grows downward from top-margin minus header-spacing, so
+             header_spacing must cover the framed header height (~12mm). -->
+        <field name="margin_top">17</field>
+        <field name="margin_bottom">9</field>
         <field name="margin_left">10</field>
-        <field name="margin_right">10</field>
-        <field name="header_spacing">10</field>
+        <field name="margin_right">5</field>
+        <field name="header_spacing">14</field>
         <field name="dpi">90</field>
     </record>
 

@@ -372,14 +372,16 @@ class TestPestIpm(TransactionCase):
             "field_operation_pest_ipm.paperformat_pest_ipm_trend"
         )
         self.assertEqual(paperformat.orientation, "Landscape")
-        # web.external_layout header/footer must fit inside the page margins.
+        # The module-owned header/footer live in the top/bottom margins.
         self.assertEqual(
             (
                 paperformat.margin_top,
                 paperformat.margin_bottom,
+                paperformat.margin_left,
+                paperformat.margin_right,
                 paperformat.header_spacing,
             ),
-            (45, 25, 10),
+            (17, 9, 10, 5, 14),
         )
 
         exceeded = self.env.ref(
@@ -537,7 +539,7 @@ class TestPestIpm(TransactionCase):
         )
         wizard = self._wizard(date(2026, 10, 1), date(2026, 10, 31))
         data = wizard._get_trend_data()
-        self.assertEqual(data["periods"][0]["label"], "Oct 2026")
+        self.assertEqual(data["periods"][0]["label"], "Oct")
         self.assertNotEqual(data["exceedances"][0]["date"], "2026-10-05")
         self.assertEqual(data["types"][0]["share_text"], "100.0")
         self.assertEqual(data["printed_by"], wizard.create_uid.name)
@@ -552,7 +554,7 @@ class TestPestIpm(TransactionCase):
                 "field_operation_pest_ipm.pest_ipm_trend_report", wizard.ids
             )
         )
-        self.assertIn(b"Oct 2026", html)
+        self.assertIn(b">Oct</span>", html)
         self.assertNotIn(b"2026-10-05", html)
 
         # The PDF pipeline needs one body plus separate header/footer docs.

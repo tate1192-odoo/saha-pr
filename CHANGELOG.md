@@ -39,7 +39,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
 | `field_operation_pest_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest Common |
-| `field_operation_pest_ipm` | `19.0.1.2.0` | AGPL-3 | Field Operation Pest IPM |
+| `field_operation_pest_ipm` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest IPM |
 | `field_operation_repeat` | `19.0.1.1.0` | AGPL-3 | Field Operation Repeat |
 | `field_operation_report` | `19.0.1.2.0` | AGPL-3 | Field Operation Report |
 | `field_operation_resequence` | `19.0.1.0.0` | AGPL-3 | Field Operation Resequence |
@@ -102,6 +102,33 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
   forms_pest/disinfect kurulu) `--test-tags=/field_operation_mobile` → 59 test
   geçti; canlı FCM'e karşı sahte FID ile OAuth2 token alındı ve FCM
   `UNREGISTERED` yanıtı doğru sınıflandırıldı.
+
+## [field_operation_pest_ipm: 19.0.1.3.0] — 2026-12-19 — #125
+
+### PDF raporu Uzman görünümü: özel header/footer, klasik tablolar
+
+- Modülün kendi header/footer'ı (`report/pest_ipm_header_footer.xml`):
+  `pest_ipm_header` (logo solda, firma adı + adres sağda, altında 2.5px çay yeşili
+  çizgi) ve `pest_ipm_footer` (Tel · e-posta · web · VKN solda, `Sayfa X / Y`
+  sağda); `web.external_layout` bağımlılığı kalktı, div tabanlı (tablo/çerçeve
+  yok). `_prepare_html` .header/.footer bloklarını ayırıp her sayfada tekrarlar.
+- Paperformat: `margin_top 17`, `margin_bottom 9`, `margin_left 10`,
+  `margin_right 5`, `header_spacing 14` (header 17-14'ten aşağı büyür; içerikle
+  2-3mm boşluk kalır).
+- Klasik tablo başlığı: düz çay yeşili bant (`#1e5b3e`), sarı amber büyük harf yazı
+  (`#facc15`), bandın altında 2px sarı çizgi; chevron/üçgen yok. Satırlar ince
+  `#d5dde6` çizgiler, çift satırlar `#f5f8fa` zebra, son satır 2px yeşil kapanış;
+  değerler italik, müşteri satırları kalın düz yazı.
+- Başlık 20px kalın çay yeşili + 2.5px alt çizgi; meta etiketleri uppercase koyu
+  yeşil (`#15402b`), değerler italik çay yeşili (`#1e5b3e`).
+- Ay gruplamasında sütun başlığı yalnız ay adı (`Oca`, `Şub`, ...; yıl dönem
+  aralığında yazılı); çeyrek/yıl etiketleri (`Q3 2026`) değişmedi.
+- Sabit `colgroup` genişlikleri 12 dönem sütununa göre; tür dağılımı ve eşik aşımı
+  blokları `page-break-inside: avoid` ile başlığından kopmadan taşınır, ana tablo
+  sayfa aşabilir kalır.
+- Testler: `test_12` paperformat değerleri, `test_20` ay etiketi ("Oct") ve
+  header/footer ayrımı; temiz DB'de 20/20. Görünüm 9019 sunucusundan render
+  edilip sayfa sayfa kontrol edildi (header/footer 1/2 ve 2/2).
 
 ## [field_operation_pest_ipm: 19.0.1.2.0] — 2026-12-19 — #124
 

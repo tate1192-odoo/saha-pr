@@ -1,6 +1,6 @@
 {
     "name": "Field Operation Pest IPM",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "category": "Services/Field Service",
     "summary": "IPM sites, stations, detections and pest trend analysis",
     "author": "Softteknik Bilişim",
@@ -22,6 +22,7 @@
         "views/field_operation_pest_detection_views.xml",
         "wizard/pest_ipm_report_wizard_views.xml",
         "report/pest_ipm_reports.xml",
+        "report/pest_ipm_header_footer.xml",
         "report/pest_ipm_templates.xml",
         "views/pest_ipm_menu.xml",
     ],
