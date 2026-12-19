@@ -1,7 +1,7 @@
 # Field Operation Pest IPM
 
 > Haşere kontrol servisleri için entegre zararlı yönetimi (IPM) izleme katmanı.
-> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.4.0`
+> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.5.0`
 
 ## 1. Genel Bakış
 
@@ -11,7 +11,8 @@ saha izleme verisini tutar:
 - **IPM Sites** (`field.operation.pest.site`): müşteri tesisi, adres,
   kroki/kat planı görseli ve istasyon sayısı. Müşteri + tesis adı yalnız aktif
   kayıtlar arasında tekildir; arşivlenen tesisin adı yeniden kullanılabilir.
-  İstasyonu olan tesis silinemez (arşivlenir).
+  İstasyonu veya CAPA aksiyonu olan tesis silinemez (arşivlenir); CAPA kayıtları
+  denetim kanıtı olduğu için tesisle birlikte silinmez.
 - **Monitoring Stations** (`field.operation.pest.station`): tuzak/istasyon
   kaydı; tip (yem, yapışkan, ışık, feromon, diğer), konum, kroki üzerindeki
   yüzde koordinatı, aktivite eşiği, hedef zararlı türleri, tekil `IPM-`
@@ -40,9 +41,10 @@ saha izleme verisini tutar:
   göre yakalama analizi** (istasyon, tespit, adet, pay, istasyon başına
   ortalama) ve **CAPA tablosu + etkinlik doğrulaması** (özet satırı: açık /
   devam ediyor / tamamlandı / doğrulandı / iptal / etkin / etkin değil /
-  doğrulama bekliyor / gecikmiş). Müşteri, tesis ve zararlı türü filtresiyle
-  (A4 yatay); en fazla 12 dönem sütunu taşır, daha uzun aralıkta gruplamayı
-  kaba seçin.
+  doğrulama bekliyor / gecikmiş). CAPA tablosu en yeni 30 aksiyonu basar,
+  fazlası "Showing the latest 30 of N" notuyla belirtilir; özet satırı tüm
+  kapsamı sayar. Müşteri, tesis ve zararlı türü filtresiyle (A4 yatay); en
+  fazla 12 dönem sütunu taşır, daha uzun aralıkta gruplamayı kaba seçin.
 
 ## 2. Bağımlılıklar
 
@@ -90,7 +92,12 @@ saha izleme verisini tutar:
   notla belirtilir.
 - **CAPA kapsamı**: dönemle kesişen aksiyonlar (açılış tarihi dönem sonundan
   önce/aynı ve kapanış tarihi yok ya da dönem başından sonra/aynı). Müşteri ve
-  tesis filtreleri uygulanır; zararlı türü filtresi CAPA'ya uygulanmaz.
+  tesis filtreleri uygulanır; zararlı türü filtresi CAPA'ya uygulanmaz. Tablo en
+  yeni 30 kaydı gösterir (`CAPA_REPORT_LIMIT`), özet satırı tüm kapsamı sayar;
+  kırpıldığında not basılır.
+- **CAPA tutarlılığı**: tamamlandı/doğrulandı durumu kapanış tarihi ister;
+  açık aksiyonun kapanış tarihi olamaz; doğrulama alanları (tarih, doğrulayan,
+  sonuç) birlikte doldurulur. Aksiyonlar şirket kayıt kuralına tabidir.
 - **Gecikmiş aksiyon**: termin tarihi bugünden önce ve durum Açık / Devam
   Ediyor ise doğrudur (Tamamlandı, Doğrulandı, İptal kapanmış sayılır).
 
@@ -122,7 +129,8 @@ bileşeniyle eklenecektir.
 - IPM menüleri ve ekranları `service_group_all` (Head Office) grubuna açıktır;
   saha çalışanı (`service_group_worker`) IPM modellerine ACL üzerinden erişemez.
 - Trend grafiği JS/canvas kullanmadan CSS çubuklarla çizilir (wkhtmltopdf
-  uyumu); çizgi grafiği yoktur.
+  uyumu); çizgi grafiği yoktur. Eşik aşan dönemler hem amber renkle hem `*`
+  işaretiyle gösterilir (siyah-beyaz basım için).
 - İstasyon kayıp/hasar durumu takibi ve yıllık derin değerlendirme tarihi alanı
   bu sürümde yoktur; CAPA kayıtları istasyon/tespit seviyesinde manuel açılır.
 - Doğrulanmış (`verified`) CAPA için doğrulama tarihi, doğrulayan ve etkinlik

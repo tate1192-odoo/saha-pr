@@ -61,7 +61,7 @@
                             .o_pest_ipm_report .ipm-chart .ipm-chart-track { height: 62px;
                                 border-bottom: 1.5px solid #1e5b3e; }
                             .o_pest_ipm_report .ipm-chart .ipm-chart-bar { width: 58%;
-                                margin-left: auto; margin-right: auto; }
+                                max-width: 46px; margin-left: auto; margin-right: auto; }
                             .o_pest_ipm_report .ipm-chart .ipm-chart-lbl { padding-top: 2px;
                                 font-size: 8px; color: #15402b; text-transform: uppercase; }
                             .o_pest_ipm_report .ipm-capa-sub { font-size: 8.5px; line-height: 1.35;
@@ -135,7 +135,7 @@
                                 <tr>
                                     <td t-foreach="data['chart']" t-as="bar">
                                         <div class="ipm-chart-val">
-                                            <span t-out="bar['count']"/>
+                                            <span t-out="bar['count']"/><t t-if="bar['over']">*</t>
                                         </div>
                                         <div class="ipm-chart-track">
                                             <div class="ipm-chart-bar"
@@ -410,6 +410,8 @@
 
                         <div>
                             <h3>Corrective and Preventive Actions (CAPA)</h3>
+                            <p class="ipm-note" t-if="data['capa_note']"
+                               t-out="data['capa_note']"/>
                             <p class="ipm-note" t-if="data['capas']"
                                t-out="data['capa_summary_text']"/>
                             <table t-if="data['capas']" class="ipm-table">

@@ -39,7 +39,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
 | `field_operation_pest_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest Common |
-| `field_operation_pest_ipm` | `19.0.1.4.0` | AGPL-3 | Field Operation Pest IPM |
+| `field_operation_pest_ipm` | `19.0.1.5.0` | AGPL-3 | Field Operation Pest IPM |
 | `field_operation_repeat` | `19.0.1.1.0` | AGPL-3 | Field Operation Repeat |
 | `field_operation_report` | `19.0.1.2.0` | AGPL-3 | Field Operation Report |
 | `field_operation_resequence` | `19.0.1.0.0` | AGPL-3 | Field Operation Resequence |
@@ -121,6 +121,31 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
   forms_pest/disinfect kurulu) `--test-tags=/field_operation_mobile` → 59 test
   geçti; canlı FCM'e karşı sahte FID ile OAuth2 token alındı ve FCM
   `UNREGISTERED` yanıtı doğru sınıflandırıldı.
+
+## [field_operation_pest_ipm: 19.0.1.5.0] — 2026-12-19 — #128
+
+### CAPA denetim boşlukları, grafik cap'i ve eşik snapshot düzeltmeleri
+
+- Güvenlik: CAPA modeli için multi-company kayıt kuralı (`security.xml`);
+  kural yokken tüm şirketlerin CAPA'ları okunup yazılabiliyor ve rapora
+  girebiliyordu. İki şirketli `with_user` testi.
+- CAPA formu: `statusbar_visible` listesine `cancelled` eklendi (core
+  statusbar widget'ı listede olmayan durumu göstermiyordu).
+- CAPA tutarlılığı: `done`/`verified` kapanış tarihi ister, `open` durumda
+  kapanış tarihi yasak; `is_overdue` arama metodu `in`/`not in` operatörlerini
+  doğru çevirir.
+- Denetim izi: `CAPA.site_id` `cascade` → `restrict`; `site.unlink()` CAPA
+  kaydı olan tesisi de engeller.
+- Rapor: CAPA tablosu en yeni 30 kayıtla sınırlı (`CAPA_REPORT_LIMIT`), özet
+  tüm kapsamı sayar, kırpma notu basılır; grafik çubuğuna `max-width: 46px`
+  (tek dönemli raporda ~163 mm blok oluyordu); eşik aşan dönemler amber renge
+  ek olarak `*` işaretiyle gösterilir (siyah-beyaz basım).
+- Tespit: `write()` istasyon değişince `activity_threshold` snapshot'ını yeni
+  istasyonun eşiğiyle yeniler; aynı istasyonun tekrar yazılması tarihsel
+  snapshot'i korur.
+- Doküman/testler: manifest summary, README (sürüm 19.0.1.5.0, CAPA limiti,
+  tesis silme, grafik işareti), paperformat yorumu, test docstring'i; 3 yeni
+  test + genişletilmiş testler (28/28). i18n pot/tr.po 207/207.
 
 ## [field_operation_pest_ipm: 19.0.1.4.0] — 2026-12-19 — #126
 

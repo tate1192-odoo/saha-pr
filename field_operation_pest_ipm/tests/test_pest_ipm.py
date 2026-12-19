@@ -12,7 +12,13 @@ Each test pins a decision the IPM analysis relies on:
   customer, site and pest type (parent includes subtypes), builds customer and
   location rows, and renders its HTML report with real data;
 * worker users have no IPM access, sites with stations cannot be deleted and
-  archived site names can be reused.
+  archived site names can be reused;
+* CAPA actions keep a CAPA- sequence reference, enforce site/date/verification
+  consistency, honor the multi-company rule, expose the cancelled state and
+  never disappear with a deleted site; the trend report tops the CAPA table at
+  CAPA_REPORT_LIMIT with a note, charts over-threshold periods, and the
+  station threshold is re-snapshotted when a detection moves to another
+  station.
 """
 
 import uuid
@@ -483,10 +489,16 @@ class TestPestIpm(TransactionCase):
     def test_16_site_with_stations_cannot_be_deleted(self):
         site = self._site()
         station = self._station(site=site)
+        capa = self._capa(site=site)
         with self.assertRaises(UserError):
             site.unlink()
         self.assertTrue(station.exists())
         station.unlink()
+        # CAPA history is audit evidence: it blocks the delete as well.
+        with self.assertRaises(UserError):
+            site.unlink()
+        self.assertTrue(capa.exists())
+        capa.unlink()
         site.unlink()
 
     def test_17_station_reference_and_site_name_uniqueness(self):
@@ -597,13 +609,19 @@ class TestPestIpm(TransactionCase):
 
     def test_22_capa_dates_overdue_and_effectiveness(self):
         today = fields.Date.context_today(self.env.user)
-        open_capa = self._capa(
+        cancelled = self._capa(
             date_open=today - timedelta(days=10),
             date_deadline=today - timedelta(days=1),
         )
-        self.assertTrue(open_capa.is_overdue)
-        open_capa.write({"state": "cancelled"})
-        self.assertFalse(open_capa.is_overdue)
+        self.assertTrue(cancelled.is_overdue)
+        cancelled.write({"state": "cancelled"})
+        self.assertFalse(cancelled.is_overdue)
+
+        overdue = self._capa(
+            date_open=today - timedelta(days=10),
+            date_deadline=today - timedelta(days=1),
+        )
+        self.assertTrue(overdue.is_overdue)
 
         with self.assertRaises(ValidationError):
             self._capa(date_open=today, date_deadline=today - timedelta(days=1))
@@ -613,9 +631,14 @@ class TestPestIpm(TransactionCase):
             self._capa(date_open=today, verification_date=today)
         with self.assertRaises(ValidationError):
             self._capa(state="verified")
+        with self.assertRaises(ValidationError):
+            self._capa(date_open=today, state="done")
+        with self.assertRaises(ValidationError):
+            self._capa(date_open=today, date_closed=today)
 
         verified = self._capa(
             date_open=today,
+            date_closed=today,
             state="verified",
             effectiveness="effective",
             verified_by=self.env.user.id,
@@ -628,6 +651,18 @@ class TestPestIpm(TransactionCase):
             verified.write({"effectiveness": "pending"})
         with self.assertRaises(ValidationError):
             verified.write({"verification_date": today - timedelta(days=5)})
+
+        # is_overdue understands =, !=, in and not in domains.
+        Capa = self.env["field.operation.pest.capa"]
+        self.assertIn(overdue, Capa.search([("is_overdue", "=", True)]))
+        self.assertNotIn(verified, Capa.search([("is_overdue", "=", True)]))
+        self.assertIn(
+            overdue, Capa.search([("is_overdue", "in", [True, False])])
+        )
+        self.assertEqual(
+            Capa.search([("is_overdue", "not in", [True, False])]), Capa
+        )
+        self.assertNotIn(overdue, Capa.search([("is_overdue", "!=", True)]))
 
     def test_23_capa_security_and_menus(self):
         worker_group = self.env.ref("field_operation.service_group_worker")
@@ -655,8 +690,16 @@ class TestPestIpm(TransactionCase):
             menu.parent_id,
             self.env.ref("field_operation_pest_ipm.menu_field_operation_pest_ipm"),
         )
-        self.assertTrue(
-            self.env.ref("field_operation_pest_ipm.view_field_operation_pest_capa_form")
+        form = self.env.ref(
+            "field_operation_pest_ipm.view_field_operation_pest_capa_form"
+        )
+        self.assertTrue(form)
+        # The statusbar filters to visibleSelection (core statusbar_field.js):
+        # a state missing from this list is unreachable from the form.
+        self.assertIn("cancelled", form.arch_db)
+        self.assertIn(
+            'statusbar_visible="open,in_progress,done,verified,cancelled"',
+            form.arch_db,
         )
 
     def test_24_report_trend_chart_catch_and_problem_areas(self):
@@ -766,6 +809,7 @@ class TestPestIpm(TransactionCase):
         self.assertNotIn(capa_later.name, names)
 
         summary = data["capa_summary"]
+        self.assertEqual(data["capa_note"], "")
         self.assertEqual(summary["total"], 2)
         self.assertEqual(summary["verified"], 1)
         self.assertEqual(summary["open"], 1)
@@ -812,3 +856,84 @@ class TestPestIpm(TransactionCase):
         }
         values.update(vals)
         return self.env["field.operation.pest.capa"].create(values)
+
+    def test_26_detection_station_move_refreshes_threshold(self):
+        station_a = self._station(activity_threshold=1)
+        station_b = self._station(
+            site=station_a.site_id, activity_threshold=5
+        )
+        detection = self._detection(station=station_a, count=2)
+        self.assertEqual(detection.activity_threshold, 1)
+        self.assertTrue(detection.is_over_threshold)
+
+        # Rewriting the same station keeps the historical snapshot.
+        station_a.write({"activity_threshold": 9})
+        detection.write({"station_id": station_a.id})
+        self.assertEqual(detection.activity_threshold, 1)
+        self.assertTrue(detection.is_over_threshold)
+
+        # Moving to another station snapshots that station's threshold.
+        detection.write({"station_id": station_b.id, "count": 3})
+        self.assertEqual(detection.activity_threshold, 5)
+        self.assertFalse(detection.is_over_threshold)
+
+        # An explicit threshold in the payload is respected.
+        detection.write({"station_id": station_a.id, "activity_threshold": 4})
+        self.assertEqual(detection.activity_threshold, 4)
+        self.assertFalse(detection.is_over_threshold)
+
+    def test_27_capa_report_table_is_capped_with_note(self):
+        site = self._site()
+        for index in range(32):
+            self._capa(
+                site=site,
+                date_open=date(2026, 5, 2),
+                problem=f"CAPA problem {index}",
+                action_plan=f"CAPA action {index}",
+            )
+        wizard = self._wizard(date(2026, 5, 1), date(2026, 5, 31))
+        data = wizard._get_trend_data()
+        self.assertEqual(data["capa_summary"]["total"], 32)
+        self.assertEqual(len(data["capas"]), 30)
+        self.assertIn("Showing the latest 30 of 32", data["capa_note"])
+        html, _report_type = (
+            self.env["ir.actions.report"]
+            .with_context(lang="en_US")
+            ._render_qweb_html(
+                "field_operation_pest_ipm.pest_ipm_trend_report", wizard.ids
+            )
+        )
+        self.assertIn(b"Showing the latest 30 of 32", html)
+
+    def test_28_capa_multi_company_rule(self):
+        company_b = self.env["res.company"].create(
+            {"name": f"IPM Company B {uuid.uuid4().hex[:6]}"}
+        )
+        user = self.env["res.users"].create(
+            {
+                "name": "IPM CAPA Multi Co",
+                "login": f"ipm_capa_multi_{uuid.uuid4().hex[:8]}",
+                "company_id": self.company.id,
+                "company_ids": [(6, 0, [self.company.id])],
+                "group_ids": [
+                    (
+                        6,
+                        0,
+                        [
+                            self.env.ref("base.group_user").id,
+                            self.env.ref(
+                                "field_operation.service_group_user"
+                            ).id,
+                        ],
+                    )
+                ],
+            }
+        )
+        capa_a = self._capa(site=self._site())
+        capa_b = self._capa(site=self._site(company_id=company_b.id))
+        Capa = self.env["field.operation.pest.capa"].with_user(user)
+        visible = Capa.search([])
+        self.assertIn(capa_a, visible)
+        self.assertNotIn(capa_b, visible)
+        with self.assertRaises(AccessError):
+            capa_b.with_user(user).read(["name"])

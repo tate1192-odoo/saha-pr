@@ -8,7 +8,7 @@
         <field name="orientation">Landscape</field>
         <!-- Module-owned header/footer render in the top/bottom margins; the
              header grows downward from top-margin minus header-spacing, so
-             header_spacing must cover the framed header height (~12mm). -->
+             header_spacing must cover the header height (~12mm). -->
         <field name="margin_top">17</field>
         <field name="margin_bottom">9</field>
         <field name="margin_left">10</field>

@@ -50,7 +50,7 @@ class FieldOperationPestCapa(models.Model):
         "field.operation.pest.site",
         string="Site",
         required=True,
-        ondelete="cascade",
+        ondelete="restrict",
         index=True,
     )
     partner_id = fields.Many2one(
@@ -148,7 +148,17 @@ class FieldOperationPestCapa(models.Model):
             ("date_deadline", ">=", today),
             ("state", "in", list(CLOSED_STATES)),
         ]
-        want = (operator == "=" and value) or (operator == "!=" and not value)
+        if operator in ("in", "not in"):
+            values = set(value or [])
+            if values >= {True, False}:
+                return [] if operator == "in" else [(0, "=", 1)]
+            want = (True in values) if operator == "in" else (True not in values)
+        elif operator in ("=", "!="):
+            want = (operator == "=" and bool(value)) or (
+                operator == "!=" and not value
+            )
+        else:
+            return []
         return overdue if want else not_overdue
 
     @api.constrains("site_id", "station_id", "detection_id")
@@ -209,6 +219,16 @@ class FieldOperationPestCapa(models.Model):
                         "A verified action needs a verification date, verifier"
                         " and effectiveness result."
                     )
+                )
+            if capa.state in ("done", "verified") and not capa.date_closed:
+                raise ValidationError(
+                    _(
+                        "A completed or verified action needs a closing date."
+                    )
+                )
+            if capa.state == "open" and capa.date_closed:
+                raise ValidationError(
+                    _("An open action cannot have a closing date.")
                 )
 
     @api.model_create_multi

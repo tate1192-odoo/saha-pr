@@ -67,6 +67,14 @@ class FieldOperationPestSite(models.Model):
                     "archive the site instead."
                 )
             )
+        capas = self.env["field.operation.pest.capa"]
+        if capas.search_count([("site_id", "in", self.ids)]):
+            raise UserError(
+                _(
+                    "Sites that still carry CAPA actions cannot be deleted; "
+                    "archive the site instead."
+                )
+            )
         return super().unlink()
 
     def action_view_stations(self):

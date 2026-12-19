@@ -24,6 +24,9 @@ CHART_HEIGHT_PX = 62
 #: Sites listed in the problem areas table before it is truncated.
 PROBLEM_AREA_LIMIT = 10
 
+#: CAPA rows printed in the report before the list is truncated.
+CAPA_REPORT_LIMIT = 30
+
 
 class FieldOperationPestIpmReportWizard(models.TransientModel):
     """Filters and aggregation of the IPM trend report.
@@ -557,7 +560,11 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
         return rows, note
 
     def _get_capas(self):
-        """CAPA actions overlapping the period (open or closed within it)."""
+        """CAPA actions overlapping the period (open or closed within it).
+
+        The summary covers every action in scope; the table shows the latest
+        CAPA_REPORT_LIMIT rows and a note states how many were left out.
+        """
         capa_model = self.env["field.operation.pest.capa"]
         domain = [
             ("date_open", "<=", self.date_to),
@@ -569,7 +576,10 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             domain.append(("partner_id", "in", self.partner_ids.ids))
         if self.site_ids:
             domain.append(("site_id", "in", self.site_ids.ids))
-        capas = capa_model.search(domain, order="date_open desc, id desc")
+        total = capa_model.search_count(domain)
+        capas = capa_model.search(
+            domain, order="date_open desc, id desc", limit=CAPA_REPORT_LIMIT
+        )
         type_labels = dict(
             capa_model._fields["action_type"]._description_selection(self.env)
         )
@@ -586,12 +596,23 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
         rows = []
         state_counts = defaultdict(int)
         eff_counts = defaultdict(int)
-        overdue = 0
+        if total:
+            for state, count in capa_model._read_group(
+                domain, ["state"], ["__count"]
+            ):
+                if state:
+                    state_counts[state] = count
+            for effectiveness, count in capa_model._read_group(
+                domain, ["effectiveness"], ["__count"]
+            ):
+                if effectiveness:
+                    eff_counts[effectiveness] = count
+        overdue = (
+            capa_model.search_count(domain + [("is_overdue", "=", True)])
+            if total
+            else 0
+        )
         for capa in capas:
-            state_counts[capa.state] += 1
-            eff_counts[capa.effectiveness] += 1
-            if capa.is_overdue:
-                overdue += 1
             verification = ""
             if capa.verification_date:
                 parts = [format_date(self.env, capa.verification_date)]
@@ -621,7 +642,7 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
                 }
             )
         summary = {
-            "total": len(rows),
+            "total": total,
             "open": state_counts.get("open", 0),
             "in_progress": state_counts.get("in_progress", 0),
             "done": state_counts.get("done", 0),
@@ -640,7 +661,15 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             " %(pending)s · Overdue: %(overdue)s",
             **summary,
         )
-        return rows, summary, summary_text
+        note = ""
+        if total > len(rows):
+            note = _(
+                "Showing the latest %(shown)s of %(total)s CAPA actions in"
+                " scope.",
+                shown=len(rows),
+                total=total,
+            )
+        return rows, summary, summary_text, note
 
     def _get_trend_data(self):
         """Aggregate the period into the shape the PDF report renders."""
@@ -668,7 +697,7 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
         )
         catch = self._get_catch_analysis(domain)
         problem_areas, problem_area_note = self._get_problem_areas(domain)
-        capas, capa_summary, capa_summary_text = self._get_capas()
+        capas, capa_summary, capa_summary_text, capa_note = self._get_capas()
         exceedance_note = ""
         if exceedance_total > len(exceedances):
             exceedance_note = _(
@@ -682,9 +711,9 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             "chart": chart_rows,
             "chart_max": chart_max,
             "chart_note": _(
-                "Bar height = total pest count per period; amber bars mark"
-                " periods with detections above their station threshold"
-                " (peak: %(peak)s).",
+                "Bar height = total pest count per period; bars marked *"
+                " (amber) show periods with detections above their station"
+                " threshold (peak: %(peak)s).",
                 peak=chart_max,
             ),
             "catch": catch,
@@ -693,6 +722,7 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             "capas": capas,
             "capa_summary": capa_summary,
             "capa_summary_text": capa_summary_text,
+            "capa_note": capa_note,
             "locations": location_rows,
             "types": type_rows,
             "totals": {

@@ -138,3 +138,30 @@ class FieldOperationPestDetection(models.Model):
                 station = station_model.browse(vals["station_id"])
                 vals["activity_threshold"] = station.activity_threshold
         return super().create(vals_list)
+
+    def write(self, vals):
+        """Re-snapshot the threshold when a detection moves to another station.
+
+        The historical snapshot protects a detection from later threshold
+        edits on the SAME station; correcting the station itself must also
+        correct the threshold, otherwise the detection keeps comparing its
+        count with the previous station's threshold.
+        """
+        if vals.get("station_id") and "activity_threshold" not in vals:
+            new_station = self.env["field.operation.pest.station"].browse(
+                vals["station_id"]
+            )
+            moved = self.filtered(
+                lambda detection: detection.station_id != new_station
+            )
+            remaining = self - moved
+            if remaining:
+                super(
+                    FieldOperationPestDetection, remaining
+                ).write(vals)
+            if not moved:
+                return True
+            vals = dict(
+                vals, activity_threshold=new_station.activity_threshold
+            )
+        return super().write(vals)

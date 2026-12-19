@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 19:55+0000\n"
-"PO-Revision-Date: 2026-12-19 19:55+0000\n"
+"POT-Creation-Date: 2026-12-19 20:33+0000\n"
+"PO-Revision-Date: 2026-12-19 20:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -88,6 +88,12 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.pest_ipm_trend_report
 msgid "<strong>Stations:</strong>"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "A completed or verified action needs a closing date."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -185,6 +191,12 @@ msgid "All sites"
 msgstr ""
 
 #. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_capa.py:0
+msgid "An open action cannot have a closing date."
+msgstr ""
+
+#. module: field_operation_pest_ipm
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_site_form
 #: model_terms:ir.ui.view,arch_db:field_operation_pest_ipm.view_field_operation_pest_station_form
 msgid "Archived"
@@ -204,8 +216,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/field_operation_pest_ipm/wizard/pest_ipm_report_wizard.py:0
 msgid ""
-"Bar height = total pest count per period; amber bars mark periods with "
-"detections above their station threshold (peak: %(peak)s)."
+"Bar height = total pest count per period; bars marked * (amber) show periods"
+" with detections above their station threshold (peak: %(peak)s)."
 msgstr ""
 
 #. module: field_operation_pest_ipm
@@ -932,6 +944,12 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #. odoo-python
 #: code:addons/field_operation_pest_ipm/wizard/pest_ipm_report_wizard.py:0
+msgid "Showing the latest %(shown)s of %(total)s CAPA actions in scope."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/wizard/pest_ipm_report_wizard.py:0
 msgid ""
 "Showing the latest %(shown)s of %(total)s detections above their station "
 "threshold."
@@ -974,6 +992,14 @@ msgstr ""
 #. module: field_operation_pest_ipm
 #: model:ir.model.fields,field_description:field_operation_pest_ipm.field_field_operation_pest_ipm_wizard__site_ids
 msgid "Sites"
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
+#: code:addons/field_operation_pest_ipm/models/field_operation_pest_site.py:0
+msgid ""
+"Sites that still carry CAPA actions cannot be deleted; archive the site "
+"instead."
 msgstr ""
 
 #. module: field_operation_pest_ipm
