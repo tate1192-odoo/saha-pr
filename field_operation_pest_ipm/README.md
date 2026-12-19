@@ -27,7 +27,8 @@ saha izleme verisini tutar:
   pivot ve graph müşteri → lokasyon kırılımıyla, dönem sütunlarıyla çalışır.
 - **IPM Trend Report (PDF)**: müşteri → lokasyon satırları × dönem sütunları
   (adet), hiyerarşik zararlı türü dağılımı, eşik aşım tablosu ve özet
-  göstergeler; müşteri, tesis ve zararlı türü filtresiyle (A4 yatay).
+  göstergeler; müşteri, tesis ve zararlı türü filtresiyle (A4 yatay). Tablo en
+  fazla 12 dönem sütunu taşır; daha uzun aralıkta gruplamayı kaba seçin.
 
 ## 2. Bağımlılıklar
 

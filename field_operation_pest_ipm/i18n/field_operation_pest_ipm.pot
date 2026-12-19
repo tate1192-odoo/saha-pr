@@ -754,6 +754,12 @@ msgstr ""
 
 #. module: field_operation_pest_ipm
 #. odoo-python
+#: code:addons/field_operation_pest_ipm/wizard/pest_ipm_report_wizard.py:0
+msgid "The selected range produces %(count)s period columns; the report table fits at most %(max)s. Choose a shorter range or a coarser grouping."
+msgstr ""
+
+#. module: field_operation_pest_ipm
+#. odoo-python
 #: code:addons/field_operation_pest_ipm/models/field_operation_pest_detection.py:0
 msgid "The linked service must be a pest control service."
 msgstr ""

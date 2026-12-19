@@ -372,6 +372,15 @@ class TestPestIpm(TransactionCase):
             "field_operation_pest_ipm.paperformat_pest_ipm_trend"
         )
         self.assertEqual(paperformat.orientation, "Landscape")
+        # web.external_layout header/footer must fit inside the page margins.
+        self.assertEqual(
+            (
+                paperformat.margin_top,
+                paperformat.margin_bottom,
+                paperformat.header_spacing,
+            ),
+            (45, 25, 10),
+        )
 
         exceeded = self.env.ref(
             "field_operation_pest_ipm.action_field_operation_pest_ipm_exceeded"
@@ -512,3 +521,44 @@ class TestPestIpm(TransactionCase):
             )
         )
         self.assertIn(b"Showing the latest", html)
+
+    def test_19_period_columns_are_capped(self):
+        # 12 monthly columns fit the landscape table, a 13th does not.
+        self._wizard(date(2026, 1, 1), date(2026, 12, 31))
+        with self.assertRaises(ValidationError):
+            self._wizard(date(2026, 1, 1), date(2027, 1, 31))
+        # Coarser groupings still take a long range (7 yearly columns).
+        self._wizard(date(2020, 1, 1), date(2026, 12, 31), group_by="year")
+
+    def test_20_report_formats_follow_the_language(self):
+        station = self._station(activity_threshold=0)
+        self._detection(
+            station=station, detection_date=date(2026, 10, 5), count=2
+        )
+        wizard = self._wizard(date(2026, 10, 1), date(2026, 10, 31))
+        data = wizard._get_trend_data()
+        self.assertEqual(data["periods"][0]["label"], "Oct 2026")
+        self.assertNotEqual(data["exceedances"][0]["date"], "2026-10-05")
+        self.assertEqual(data["types"][0]["share_text"], "100.0")
+        self.assertEqual(data["printed_by"], wizard.create_uid.name)
+
+        report = self.env["ir.actions.report"]._get_report(
+            "field_operation_pest_ipm.pest_ipm_trend_report"
+        )
+        html, _report_type = (
+            self.env["ir.actions.report"]
+            .with_context(lang="en_US")
+            ._render_qweb_html(
+                "field_operation_pest_ipm.pest_ipm_trend_report", wizard.ids
+            )
+        )
+        self.assertIn(b"Oct 2026", html)
+        self.assertNotIn(b"2026-10-05", html)
+
+        # The PDF pipeline needs one body plus separate header/footer docs.
+        prepared = report._prepare_html(html, report_model=report.model)
+        bodies, res_ids, header, footer, _args = prepared
+        self.assertEqual(len(bodies), 1)
+        self.assertEqual(res_ids, wizard.ids)
+        self.assertTrue(header)
+        self.assertTrue(footer)

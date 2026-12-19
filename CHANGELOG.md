@@ -39,7 +39,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
 | `field_operation_pest_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest Common |
-| `field_operation_pest_ipm` | `19.0.1.1.0` | AGPL-3 | Field Operation Pest IPM |
+| `field_operation_pest_ipm` | `19.0.1.2.0` | AGPL-3 | Field Operation Pest IPM |
 | `field_operation_repeat` | `19.0.1.1.0` | AGPL-3 | Field Operation Repeat |
 | `field_operation_report` | `19.0.1.2.0` | AGPL-3 | Field Operation Report |
 | `field_operation_resequence` | `19.0.1.0.0` | AGPL-3 | Field Operation Resequence |
@@ -102,6 +102,25 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
   forms_pest/disinfect kurulu) `--test-tags=/field_operation_mobile` → 59 test
   geçti; canlı FCM'e karşı sahte FID ile OAuth2 token alındı ve FCM
   `UNREGISTERED` yanıtı doğru sınıflandırıldı.
+
+## [field_operation_pest_ipm: 19.0.1.2.0] — 2026-12-19 — #124
+
+### PDF rapor yerleşimi, dönem sınırı ve yerel formatlar
+
+- **Kağıt formatı**: `margin_top` 15 → 45, `margin_bottom` 15 → 25
+  (`header_spacing` 10 kaldı); `web.external_layout` header/footer'ı artık
+  marjlara sığıyor (header 35mm, footer 25mm).
+- **Sayfa kırılımı**: üç bölümdeki `page-break-inside: avoid` kaldırıldı;
+  `h3` kırılma sonrası yasak, `tr` kırılmaz, `thead` her sayfada tekrar eder.
+  Uzun müşteri/lokasyon tablosu artık sayfayı aşabiliyor.
+- **Dönem sütunu sınırı**: 12'den fazla dönem sütunu üreten aralık wizard'da
+  `ValidationError` verir; yıl/çeyrek gruplamaları etkilenmez.
+- **Dile uyumlu biçimler**: dönem etiketi `format_date("MMM yyyy")`, eşik aşım
+  tarihi `format_date`, pay `formatLang`, basım zamanı `format_datetime`.
+- **Template**: `o = wizard` atanır; `data-oe-model`/`data-oe-id` artık wizard'ı
+  taşır (`_prepare_html` `res_ids` `[wizard.id]`).
+- Testler 20'ye çıktı (`test_19` dönem sınırı, `test_20` dil formatları +
+  `_prepare_html` header/footer ayrımı, `test_12` paperformat marjları).
 
 ## [field_operation_pest_ipm: 19.0.1.1.0] — 2026-12-17 — #123
 

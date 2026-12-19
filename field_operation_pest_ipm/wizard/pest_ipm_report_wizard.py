@@ -1,17 +1,22 @@
 # field_operation_pest_ipm/wizard/pest_ipm_report_wizard.py
 
 from collections import defaultdict
+from datetime import date
 
 from dateutil.relativedelta import relativedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools.misc import format_date, format_datetime, formatLang
 
 GROUP_BY_SELECTION = [
     ("month", "Month"),
     ("quarter", "Quarter"),
     ("year", "Year"),
 ]
+
+#: Columns the landscape table can hold without running over the page edge.
+MAX_PERIOD_COLUMNS = 12
 
 
 class FieldOperationPestIpmReportWizard(models.TransientModel):
@@ -76,16 +81,25 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
     def _default_date_to(self):
         return fields.Date.context_today(self)
 
-    @api.constrains("date_from", "date_to")
+    @api.constrains("date_from", "date_to", "group_by")
     def _check_period(self):
         for wizard in self:
-            if (
-                wizard.date_from
-                and wizard.date_to
-                and wizard.date_from > wizard.date_to
-            ):
+            if not (wizard.date_from and wizard.date_to):
+                continue
+            if wizard.date_from > wizard.date_to:
                 raise ValidationError(
                     _("The end date cannot be before the start date.")
+                )
+            period_count = len(wizard._period_keys())
+            if period_count > MAX_PERIOD_COLUMNS:
+                raise ValidationError(
+                    _(
+                        "The selected range produces %(count)s period columns;"
+                        " the report table fits at most %(max)s. Choose a"
+                        " shorter range or a coarser grouping.",
+                        count=period_count,
+                        max=MAX_PERIOD_COLUMNS,
+                    )
                 )
 
     def _get_domain(self):
@@ -134,7 +148,9 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             year, quarter = key.split("-Q")
             return f"Q{quarter} {year}"
         year, month = key.split("-")
-        return f"{month}/{year}"
+        return format_date(
+            self.env, date(int(year), int(month), 1), date_format="MMM yyyy"
+        )
 
     def _period_keys(self):
         """Every period of the bounds, so a quiet month still shows as zero."""
@@ -285,6 +301,9 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
         def _share(amount):
             return round(100.0 * amount / typed_total, 1) if typed_total else 0.0
 
+        def _share_display(amount):
+            return formatLang(self.env, _share(amount), digits=1)
+
         rows = []
         roots = all_types.filtered(lambda pest_type: not pest_type.parent_id)
         root_totals = {}
@@ -305,6 +324,7 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
                     "total": root_totals[root.id],
                     "detections": root_detections[root.id],
                     "share": _share(root_totals[root.id]),
+                    "share_text": _share_display(root_totals[root.id]),
                 }
             )
             children = root.child_ids.filtered(lambda child: child.id in totals)
@@ -316,6 +336,7 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
                         "total": totals[child.id],
                         "detections": detections[child.id],
                         "share": _share(totals[child.id]),
+                        "share_text": _share_display(totals[child.id]),
                     }
                 )
         return rows, typed_total
@@ -329,7 +350,7 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
         )
         return [
             {
-                "date": detection.detection_date,
+                "date": format_date(self.env, detection.detection_date),
                 "customer": detection.partner_id.name,
                 "site": detection.site_id.name,
                 "station": detection.station_id.name,
@@ -384,6 +405,8 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             },
             "exceedance_note": exceedance_note,
             "exceedances": exceedances,
+            "printed_by": self.create_uid.name,
+            "printed_on": format_datetime(self.env, self.create_date),
             "scope": {
                 "customers": ", ".join(self.partner_ids.mapped("name"))
                 or _("All customers"),

@@ -5,8 +5,17 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="wizard">
                 <t t-set="data" t-value="wizard._get_trend_data()"/>
+                <!-- external_layout reads o for the article's oe-model/oe-id;
+                     without it the wizard is not attributed as the document. -->
+                <t t-set="o" t-value="wizard"/>
                 <t t-call="web.external_layout">
-                    <div class="page">
+                    <div class="page o_pest_ipm_report">
+                        <style>
+                            .o_pest_ipm_report h3 { page-break-after: avoid; }
+                            .o_pest_ipm_report table { page-break-inside: auto; }
+                            .o_pest_ipm_report tr { page-break-inside: avoid; }
+                            .o_pest_ipm_report thead { display: table-header-group; }
+                        </style>
                         <h2 class="mt-0">Pest Control IPM Trend Report</h2>
                         <div class="row mb-2">
                             <div class="col-4">
@@ -61,7 +70,7 @@
                             </div>
                         </div>
 
-                        <div style="page-break-inside: avoid;">
+                        <div>
                             <h3 class="mt-4">Pest Count per Period and Customer / Location</h3>
                             <table class="table table-sm table-bordered o_main_table">
                                 <thead>
@@ -108,7 +117,7 @@
                             </p>
                         </div>
 
-                        <div style="page-break-inside: avoid;">
+                        <div>
                             <h3 class="mt-4">Pest Type Distribution</h3>
                             <table t-if="data['types']"
                                    class="table table-sm table-bordered">
@@ -133,7 +142,7 @@
                                             <span t-out="row['total']"/>
                                         </td>
                                         <td class="text-end">
-                                            <span t-out="'%.1f' % row['share']"/>
+                                            <span t-out="row['share_text']"/>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -143,7 +152,7 @@
                             </p>
                         </div>
 
-                        <div style="page-break-inside: avoid;">
+                        <div>
                             <h3 class="mt-4">Threshold Exceeded</h3>
                             <p class="text-muted small"
                                t-if="data['exceedance_note']"
@@ -183,8 +192,8 @@
                         </div>
 
                         <p class="text-muted small">
-                            Printed by <span t-out="wizard.create_uid.name"/>
-                            on <span t-out="wizard.create_date.strftime('%d.%m.%Y %H:%M')"/>.
+                            Printed by <span t-out="data['printed_by']"/>
+                            on <span t-out="data['printed_on']"/>.
                         </p>
                     </div>
                 </t>
