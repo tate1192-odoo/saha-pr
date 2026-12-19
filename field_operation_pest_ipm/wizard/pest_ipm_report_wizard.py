@@ -147,10 +147,11 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
         if self.group_by == "quarter":
             year, quarter = key.split("-Q")
             return f"Q{quarter} {year}"
+        # Month columns show only the month name: the period range in the
+        # header already carries the year, and <=12 consecutive months never
+        # repeat a month name.
         year, month = key.split("-")
-        return format_date(
-            self.env, date(int(year), int(month), 1), date_format="MMM yyyy"
-        )
+        return format_date(self.env, date(int(year), int(month), 1), date_format="MMM")
 
     def _period_keys(self):
         """Every period of the bounds, so a quiet month still shows as zero."""

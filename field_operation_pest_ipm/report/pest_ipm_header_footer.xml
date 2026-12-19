@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Module-owned report header/footer: independent of the company's
+         external_report_layout. Odoo's _prepare_html extracts the .header and
+         .footer divs into the header/footer documents, so each block carries
+         its own inline styles. Plain divs only (no tables): the sole rules
+         are the header bottom line and the footer top line. -->
+    <template id="pest_ipm_header">
+        <t t-set="ipm_company" t-value="res_company"/>
+        <div class="header ipm-header">
+            <style>
+                .ipm-header { font-family: "Liberation Sans", Arial, sans-serif; width: 100%; color: #1e5b3e; }
+                .ipm-header .ipm-hdr { overflow: hidden; border-bottom: 2.5px solid #1e5b3e;
+                    padding-bottom: 5px; }
+                .ipm-header .ipm-hdr-logo { float: left; width: 50%; }
+                .ipm-header .ipm-hdr-logo img.ipm-logo { max-height: 42px; max-width: 220px;
+                    vertical-align: middle; }
+                .ipm-header .ipm-hdr-co { float: right; width: 50%; text-align: right;
+                    line-height: 1.4; }
+                .ipm-header .ipm-co-name { display: block; font-size: 12px; font-weight: 800;
+                    letter-spacing: 0.2px; color: #1e5b3e; }
+                .ipm-header .ipm-co-line { font-size: 9.5px; color: #15402b; }
+            </style>
+            <div class="ipm-hdr">
+                <div class="ipm-hdr-logo">
+                    <img t-if="ipm_company.logo" class="ipm-logo"
+                         t-att-src="image_data_uri(ipm_company.logo)" alt=""/>
+                </div>
+                <div class="ipm-hdr-co">
+                    <strong class="ipm-co-name" t-out="ipm_company.name"/>
+                    <div class="ipm-co-line" t-if="ipm_company.street" t-out="ipm_company.street"/>
+                    <div class="ipm-co-line" t-if="ipm_company.street2" t-out="ipm_company.street2"/>
+                    <div class="ipm-co-line">
+                        <span t-if="ipm_company.city" t-out="ipm_company.city"/>
+                        <t t-if="ipm_company.state_id"> / <span t-out="ipm_company.state_id.name"/></t>
+                        <t t-if="ipm_company.country_id"> / <span t-out="ipm_company.country_id.name"/></t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="pest_ipm_footer">
+        <t t-set="ipm_company" t-value="res_company"/>
+        <div class="footer ipm-footer">
+            <style>
+                .ipm-footer { font-family: "Liberation Sans", Arial, sans-serif; width: 100%;
+                    color: #1e5b3e; }
+                .ipm-footer .ipm-ftr { overflow: hidden; border-top: 1px solid #d5dde6;
+                    padding-top: 5px; }
+                .ipm-footer .ipm-ftr-l { float: left; font-size: 9px; line-height: 1.4;
+                    color: #1e5b3e; }
+                .ipm-footer .ipm-ftr-r { float: right; font-size: 9px; line-height: 1.4;
+                    white-space: nowrap; color: #15402b; }
+                .ipm-footer .ipm-sep { color: #9db3a4; }
+            </style>
+            <div class="ipm-ftr">
+                <div class="ipm-ftr-l">
+                    <span t-if="ipm_company.phone">Tel: <span t-out="ipm_company.phone"/></span>
+                    <span t-if="ipm_company.email"><span class="ipm-sep"> &#183; </span><span t-out="ipm_company.email"/></span>
+                    <span t-if="ipm_company.website"><span class="ipm-sep"> &#183; </span><span t-out="ipm_company.website"/></span>
+                    <span t-if="ipm_company.vat"><span class="ipm-sep"> &#183; </span><span t-out="ipm_company.country_id.vat_label or 'VKN'"/>: <span t-out="ipm_company.vat"/></span>
+                </div>
+                <div class="ipm-ftr-r">Sayfa <span class="page"/> / <span class="topage"/></div>
+            </div>
+        </div>
+    </template>
+
+</odoo>

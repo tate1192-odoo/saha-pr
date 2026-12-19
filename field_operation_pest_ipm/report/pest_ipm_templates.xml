@@ -5,78 +5,133 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="wizard">
                 <t t-set="data" t-value="wizard._get_trend_data()"/>
-                <!-- external_layout reads o for the article's oe-model/oe-id;
-                     without it the wizard is not attributed as the document. -->
-                <t t-set="o" t-value="wizard"/>
-                <t t-call="web.external_layout">
+                <t t-call="field_operation_pest_ipm.pest_ipm_header"/>
+                <div class="article ipm-article" t-att-data-oe-model="wizard._name"
+                     t-att-data-oe-id="wizard.id"
+                     t-att-data-oe-lang="wizard.env.context.get('lang')">
                     <div class="page o_pest_ipm_report">
                         <style>
-                            .o_pest_ipm_report h3 { page-break-after: avoid; }
-                            .o_pest_ipm_report table { page-break-inside: auto; }
+                            /* Tea green report skin (Uzman palette). Literal hex only:
+                               wkhtmltopdf ignores CSS variables, gradients and clip-path. */
+                            .o_pest_ipm_report { font-family: "Liberation Sans", Arial, sans-serif; color: #1e5b3e; }
+                            .o_pest_ipm_report .ipm-title { margin: 0 0 10px 0; padding: 0 0 6px 0;
+                                border-bottom: 2.5px solid #1e5b3e; font-size: 20px; font-weight: 800;
+                                letter-spacing: 0.1px; color: #1e5b3e; }
+                            .o_pest_ipm_report .ipm-meta { margin-bottom: 4px; }
+                            .o_pest_ipm_report .ipm-meta strong { font-size: 10px; font-weight: 700;
+                                letter-spacing: 0.5px; text-transform: uppercase; color: #15402b; }
+                            .o_pest_ipm_report .ipm-meta span { color: #1e5b3e; font-style: italic; }
+                            .o_pest_ipm_report h3 { margin: 16px 0 8px 0; font-size: 13px; font-weight: 800;
+                                letter-spacing: 0.1px; color: #1e5b3e; page-break-after: avoid; }
+
+                            .o_pest_ipm_report .ipm-table { width: 100%; margin: 0; table-layout: fixed;
+                                border-collapse: collapse; font-size: 11px; color: #1e5b3e; }
+                            .o_pest_ipm_report .ipm-table th,
+                            .o_pest_ipm_report .ipm-table td { border: none; }
+                            /* Classic table: solid tea-green header band, amber caption
+                               text and bottom rule; hairline row separators + zebra. */
+                            .o_pest_ipm_report .ipm-table thead th { padding: 4px 6px;
+                                background: #1e5b3e; color: #facc15;
+                                font-size: 8.5px; font-weight: 700; line-height: 1.2; letter-spacing: 0.3px;
+                                text-transform: uppercase; text-align: left; vertical-align: middle;
+                                border-bottom: 2px solid #facc15; }
+                            .o_pest_ipm_report .ipm-table thead th.text-end { text-align: right; }
+
+                            .o_pest_ipm_report .ipm-table tbody td { padding: 6px; background: #ffffff;
+                                border-bottom: 1px solid #d5dde6; vertical-align: middle;
+                                font-style: italic; color: #1e5b3e; }
+                            .o_pest_ipm_report .ipm-table tbody tr:nth-child(even) td { background: #f5f8fa; }
+                            .o_pest_ipm_report .ipm-table tbody tr:last-child td { border-bottom: 2px solid #1e5b3e; }
+                            .o_pest_ipm_report .ipm-table tbody tr.fw-bold td { font-weight: 700;
+                                font-style: normal; }
+                            .o_pest_ipm_report .ipm-table tbody td.text-end { text-align: right; }
+                            .o_pest_ipm_report .ipm-table tbody td.ipm-indent { padding-left: 2em; }
+                            .o_pest_ipm_report .ipm-note { margin: 4px 0 0 0; font-size: 10.5px;
+                                font-style: italic; color: #15402b; }
+                            .o_pest_ipm_report .ipm-printed { margin-top: 14px; font-size: 10px;
+                                font-style: italic; color: #15402b; }
+
                             .o_pest_ipm_report tr { page-break-inside: avoid; }
+                            .o_pest_ipm_report .ipm-keep { page-break-inside: avoid; }
                             .o_pest_ipm_report thead { display: table-header-group; }
                         </style>
-                        <h2 class="mt-0">Pest Control IPM Trend Report</h2>
-                        <div class="row mb-2">
-                            <div class="col-4">
-                                <strong>Period:</strong>
-                                <span t-field="wizard.date_from"/>
-                                -
-                                <span t-field="wizard.date_to"/>
+
+                        <h2 class="ipm-title">Pest Control IPM Trend Report</h2>
+
+                        <div class="ipm-meta">
+                            <div class="row mb-1">
+                                <div class="col-4">
+                                    <strong>Period:</strong>
+                                    <span t-field="wizard.date_from"/>
+                                    -
+                                    <span t-field="wizard.date_to"/>
+                                </div>
+                                <div class="col-3">
+                                    <strong>Group By:</strong>
+                                    <span t-out="dict(wizard._fields['group_by']._description_selection(wizard.env)).get(wizard.group_by)"/>
+                                </div>
+                                <div class="col-5">
+                                    <strong>Customers:</strong>
+                                    <span t-out="data['scope']['customers']"/>
+                                </div>
                             </div>
-                            <div class="col-3">
-                                <strong>Group By:</strong>
-                                <span t-out="dict(wizard._fields['group_by']._description_selection(wizard.env)).get(wizard.group_by)"/>
+                            <div class="row mb-1">
+                                <div class="col-4">
+                                    <strong>Sites:</strong>
+                                    <span t-out="data['scope']['sites']"/>
+                                </div>
+                                <div class="col-8">
+                                    <strong>Pest Types:</strong>
+                                    <span t-out="data['scope']['pest_types']"/>
+                                </div>
                             </div>
-                            <div class="col-5">
-                                <strong>Customers:</strong>
-                                <span t-out="data['scope']['customers']"/>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4">
-                                <strong>Sites:</strong>
-                                <span t-out="data['scope']['sites']"/>
-                            </div>
-                            <div class="col-8">
-                                <strong>Pest Types:</strong>
-                                <span t-out="data['scope']['pest_types']"/>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <div class="col-2">
-                                <strong>Customers in Period:</strong>
-                                <span t-out="data['totals']['customers']"/>
-                            </div>
-                            <div class="col-2">
-                                <strong>Sites in Period:</strong>
-                                <span t-out="data['totals']['sites']"/>
-                            </div>
-                            <div class="col-2">
-                                <strong>Detections:</strong>
-                                <span t-out="data['totals']['detections']"/>
-                            </div>
-                            <div class="col-2">
-                                <strong>Pest Count:</strong>
-                                <span t-out="data['totals']['count']"/>
-                            </div>
-                            <div class="col-2">
-                                <strong>Over Threshold:</strong>
-                                <span t-out="data['totals']['exceedances']"/>
-                            </div>
-                            <div class="col-2">
-                                <strong>Stations:</strong>
-                                <span t-out="data['totals']['stations']"/>
+                            <div class="row">
+                                <div class="col-2">
+                                    <strong>Customers in Period:</strong>
+                                    <span t-out="data['totals']['customers']"/>
+                                </div>
+                                <div class="col-2">
+                                    <strong>Sites in Period:</strong>
+                                    <span t-out="data['totals']['sites']"/>
+                                </div>
+                                <div class="col-2">
+                                    <strong>Detections:</strong>
+                                    <span t-out="data['totals']['detections']"/>
+                                </div>
+                                <div class="col-2">
+                                    <strong>Pest Count:</strong>
+                                    <span t-out="data['totals']['count']"/>
+                                </div>
+                                <div class="col-2">
+                                    <strong>Over Threshold:</strong>
+                                    <span t-out="data['totals']['exceedances']"/>
+                                </div>
+                                <div class="col-2">
+                                    <strong>Stations:</strong>
+                                    <span t-out="data['totals']['stations']"/>
+                                </div>
                             </div>
                         </div>
 
                         <div>
-                            <h3 class="mt-4">Pest Count per Period and Customer / Location</h3>
-                            <table class="table table-sm table-bordered o_main_table">
+                            <h3>Pest Count per Period and Customer / Location</h3>
+                            <t t-set="period_count" t-value="len(data['periods']) or 1"/>
+                            <t t-set="period_width" t-value="(100 - 47.5) / period_count"/>
+                            <table class="ipm-table">
+                                <colgroup>
+                                    <col style="width:17%;"/>
+                                    <col t-foreach="data['periods']" t-as="period"
+                                         t-attf-style="width:{{ '%.2f' % period_width }}%;"/>
+                                    <col style="width:8.5%;"/>
+                                    <col style="width:8.5%;"/>
+                                    <col style="width:7%;"/>
+                                    <col style="width:6.5%;"/>
+                                </colgroup>
                                 <thead>
                                     <tr>
                                         <th>Customer / Location</th>
                                         <th class="text-end" t-foreach="data['periods']" t-as="period">
+                                            
                                             <span t-out="period['label']"/>
                                         </th>
                                         <th class="text-end">Detections</th>
@@ -112,15 +167,20 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <p class="text-muted small" t-if="not data['locations']">
+                            <p class="ipm-note" t-if="not data['locations']">
                                 No pest detection in the selected period.
                             </p>
                         </div>
 
-                        <div>
-                            <h3 class="mt-4">Pest Type Distribution</h3>
-                            <table t-if="data['types']"
-                                   class="table table-sm table-bordered">
+                        <div class="ipm-keep">
+                            <h3>Pest Type Distribution</h3>
+                            <table t-if="data['types']" class="ipm-table">
+                                <colgroup>
+                                    <col style="width:46%;"/>
+                                    <col style="width:18%;"/>
+                                    <col style="width:18%;"/>
+                                    <col style="width:18%;"/>
+                                </colgroup>
                                 <thead>
                                     <tr>
                                         <th>Pest Type</th>
@@ -132,7 +192,7 @@
                                 <tbody>
                                     <tr t-foreach="data['types']" t-as="row"
                                         t-att-class="'fw-bold' if not row['level'] else ''">
-                                        <td t-att-style="'padding-left: 2em;' if row['level'] else ''">
+                                        <td t-att-class="'ipm-indent' if row['level'] else ''">
                                             <span t-out="row['name']"/>
                                         </td>
                                         <td class="text-end">
@@ -147,18 +207,25 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <p class="text-muted small" t-if="not data['types']">
+                            <p class="ipm-note" t-if="not data['types']">
                                 No pest type distribution to show.
                             </p>
                         </div>
 
-                        <div>
-                            <h3 class="mt-4">Threshold Exceeded</h3>
-                            <p class="text-muted small"
-                               t-if="data['exceedance_note']"
+                        <div class="ipm-keep">
+                            <h3>Threshold Exceeded</h3>
+                            <p class="ipm-note" t-if="data['exceedance_note']"
                                t-out="data['exceedance_note']"/>
-                            <table t-if="data['exceedances']"
-                                   class="table table-sm table-bordered">
+                            <table t-if="data['exceedances']" class="ipm-table">
+                                <colgroup>
+                                    <col style="width:10%;"/>
+                                    <col style="width:24%;"/>
+                                    <col style="width:16%;"/>
+                                    <col style="width:12%;"/>
+                                    <col style="width:17%;"/>
+                                    <col style="width:10%;"/>
+                                    <col style="width:11%;"/>
+                                </colgroup>
                                 <thead>
                                     <tr>
                                         <th>Date</th>
@@ -186,17 +253,18 @@
                                     </tr>
                                 </tbody>
                             </table>
-                            <p class="text-muted small" t-if="not data['exceedances']">
+                            <p class="ipm-note" t-if="not data['exceedances']">
                                 No detection above its station threshold in the period.
                             </p>
                         </div>
 
-                        <p class="text-muted small">
+                        <p class="ipm-printed">
                             Printed by <span t-out="data['printed_by']"/>
                             on <span t-out="data['printed_on']"/>.
                         </p>
                     </div>
-                </t>
+                </div>
+                <t t-call="field_operation_pest_ipm.pest_ipm_footer"/>
             </t>
         </t>
     </template>
