@@ -16,7 +16,7 @@ Each test pins a decision the IPM analysis relies on:
 """
 
 import uuid
-from datetime import date
+from datetime import date, timedelta
 
 from lxml import etree
 from psycopg2 import IntegrityError
@@ -475,6 +475,7 @@ class TestPestIpm(TransactionCase):
             "field.operation.pest.site",
             "field.operation.pest.station",
             "field.operation.pest.detection",
+            "field.operation.pest.capa",
         ):
             with self.assertRaises(AccessError):
                 self.env[model].with_user(worker).search_count([])
@@ -564,3 +565,250 @@ class TestPestIpm(TransactionCase):
         self.assertEqual(res_ids, wizard.ids)
         self.assertTrue(header)
         self.assertTrue(footer)
+
+    # ------------------------------------------------------------ CAPA actions
+    def test_21_capa_reference_defaults_and_links(self):
+        site = self._site()
+        station = self._station(site=site, activity_threshold=1)
+        detection = self._detection(station=station, count=2)
+        capa = self._capa(
+            site=site, station_id=station.id, detection_id=detection.id
+        )
+        self.assertTrue(capa.name.startswith("CAPA-"), capa.name)
+        self.assertEqual(capa.partner_id, self.partner)
+        self.assertEqual(capa.company_id, self.company)
+        self.assertEqual(capa.responsible_id, self.env.user)
+        self.assertEqual(capa.state, "open")
+        self.assertEqual(capa.effectiveness, "pending")
+        self.assertFalse(capa.is_overdue)
+        self.assertEqual(site.capa_count, 1)
+        action = site.action_view_capas()
+        self.assertEqual(action["res_model"], "field.operation.pest.capa")
+        self.assertIn(("site_id", "=", site.id), action["domain"])
+        self.assertEqual(action["context"]["default_site_id"], site.id)
+
+        other_site = self._site()
+        other_station = self._station(site=other_site)
+        other_detection = self._detection(station=other_station)
+        with self.assertRaises(ValidationError):
+            self._capa(site=site, station_id=other_station.id)
+        with self.assertRaises(ValidationError):
+            self._capa(site=site, detection_id=other_detection.id)
+
+    def test_22_capa_dates_overdue_and_effectiveness(self):
+        today = fields.Date.context_today(self.env.user)
+        open_capa = self._capa(
+            date_open=today - timedelta(days=10),
+            date_deadline=today - timedelta(days=1),
+        )
+        self.assertTrue(open_capa.is_overdue)
+        open_capa.write({"state": "cancelled"})
+        self.assertFalse(open_capa.is_overdue)
+
+        with self.assertRaises(ValidationError):
+            self._capa(date_open=today, date_deadline=today - timedelta(days=1))
+        with self.assertRaises(ValidationError):
+            self._capa(date_open=today, date_closed=today - timedelta(days=1))
+        with self.assertRaises(ValidationError):
+            self._capa(date_open=today, verification_date=today)
+        with self.assertRaises(ValidationError):
+            self._capa(state="verified")
+
+        verified = self._capa(
+            date_open=today,
+            state="verified",
+            effectiveness="effective",
+            verified_by=self.env.user.id,
+            verification_date=today,
+            verification_note="No new activity for three months",
+        )
+        self.assertEqual(verified.effectiveness, "effective")
+        self.assertTrue(verified.verified_by)
+        with self.assertRaises(ValidationError):
+            verified.write({"effectiveness": "pending"})
+        with self.assertRaises(ValidationError):
+            verified.write({"verification_date": today - timedelta(days=5)})
+
+    def test_23_capa_security_and_menus(self):
+        worker_group = self.env.ref("field_operation.service_group_worker")
+        worker = self.env["res.users"].create(
+            {
+                "name": "IPM CAPA Worker",
+                "login": f"ipm_capa_worker_{uuid.uuid4().hex[:8]}",
+                "group_ids": [(6, 0, worker_group.ids)],
+            }
+        )
+        with self.assertRaises(AccessError):
+            self.env["field.operation.pest.capa"].with_user(worker).search_count(
+                []
+            )
+
+        action = self.env.ref(
+            "field_operation_pest_ipm.action_field_operation_pest_ipm_capas"
+        )
+        self.assertEqual(action.res_model, "field.operation.pest.capa")
+        menu = self.env.ref(
+            "field_operation_pest_ipm.menu_field_operation_pest_ipm_capas"
+        )
+        self.assertEqual(menu.action, action)
+        self.assertEqual(
+            menu.parent_id,
+            self.env.ref("field_operation_pest_ipm.menu_field_operation_pest_ipm"),
+        )
+        self.assertTrue(
+            self.env.ref("field_operation_pest_ipm.view_field_operation_pest_capa_form")
+        )
+
+    def test_24_report_trend_chart_catch_and_problem_areas(self):
+        site_a = self._site()
+        site_b = self._site(partner=self.other_partner)
+        bait = self._station(
+            site=site_a, station_type="bait", activity_threshold=1
+        )
+        glue = self._station(
+            site=site_a, station_type="glue", activity_threshold=0
+        )
+        light = self._station(
+            site=site_b, station_type="light", activity_threshold=2
+        )
+        self._detection(
+            station=bait,
+            detection_date=date(2026, 2, 10),
+            count=3,
+            severity="high",
+        )
+        self._detection(
+            station=glue,
+            detection_date=date(2026, 2, 11),
+            count=2,
+            severity="low",
+        )
+        self._detection(
+            station=light,
+            detection_date=date(2026, 3, 5),
+            count=1,
+            severity="medium",
+        )
+        wizard = self._wizard(date(2026, 2, 1), date(2026, 3, 31))
+        data = wizard._get_trend_data()
+
+        chart = data["chart"]
+        self.assertEqual([bar["count"] for bar in chart], [5, 1])
+        self.assertEqual(chart[0]["height"], 62)
+        self.assertGreater(chart[0]["height"], chart[1]["height"])
+        self.assertEqual(chart[0]["offset"], 0)
+        self.assertTrue(chart[0]["over"])
+        self.assertFalse(chart[1]["over"])
+        self.assertEqual(data["chart_max"], 5)
+
+        catch = {row["type"]: row for row in data["catch"]["rows"]}
+        self.assertEqual(
+            set(catch), {"Bait Station", "Glue Board", "Light Trap"}
+        )
+        self.assertEqual(catch["Bait Station"]["count"], 3)
+        self.assertEqual(catch["Glue Board"]["average_text"], "2.0")
+        self.assertEqual(data["catch"]["totals"]["count"], 6)
+        self.assertEqual(data["catch"]["totals"]["stations"], 3)
+        self.assertEqual(data["catch"]["totals"]["share_text"], "100.0")
+
+        areas = data["problem_areas"]
+        self.assertEqual([row["site"] for row in areas], [site_a.name])
+        self.assertEqual(areas[0]["severity"], "high")
+        self.assertEqual(areas[0]["severity_label"], "High")
+        self.assertEqual(areas[0]["stations"], 2)
+        self.assertEqual(areas[0]["exceedances"], 2)
+        self.assertEqual(areas[0]["worst_text"], "3 / 1")
+        self.assertEqual(areas[0]["total"], 5)
+
+        html, _report_type = (
+            self.env["ir.actions.report"]
+            .with_context(lang="en_US")
+            ._render_qweb_html(
+                "field_operation_pest_ipm.pest_ipm_trend_report", wizard.ids
+            )
+        )
+        for needle in (
+            b"Activity Trend (Pest Count per Period)",
+            b"Catch Analysis by Station Type",
+            b"Problem Areas",
+            b"Bait Station",
+            b"Glue Board",
+            b"3 / 1",
+        ):
+            self.assertIn(needle, html)
+
+    def test_25_report_capa_section_and_scope_filters(self):
+        site_a = self._site()
+        site_b = self._site(partner=self.other_partner)
+        capa_ok = self._capa(
+            site=site_a,
+            date_open=date(2026, 4, 2),
+            date_deadline=date(2026, 4, 20),
+            date_closed=date(2026, 4, 15),
+            state="verified",
+            effectiveness="effective",
+            verified_by=self.env.user.id,
+            verification_date=date(2026, 4, 20),
+            verification_note="Follow-up visit clean",
+        )
+        capa_open = self._capa(
+            site=site_b,
+            date_open=date(2026, 4, 10),
+            action_type="preventive",
+            problem="Standing water near the drain",
+            action_plan="Repair the drainage slope",
+        )
+        capa_later = self._capa(site=site_a, date_open=date(2026, 6, 1))
+        wizard = self._wizard(date(2026, 4, 1), date(2026, 4, 30))
+        data = wizard._get_trend_data()
+        names = {row["name"] for row in data["capas"]}
+        self.assertEqual(names, {capa_ok.name, capa_open.name})
+        self.assertNotIn(capa_later.name, names)
+
+        summary = data["capa_summary"]
+        self.assertEqual(summary["total"], 2)
+        self.assertEqual(summary["verified"], 1)
+        self.assertEqual(summary["open"], 1)
+        self.assertEqual(summary["effective"], 1)
+        self.assertEqual(summary["pending"], 1)
+        self.assertEqual(summary["overdue"], 0)
+        ok_row = next(
+            row for row in data["capas"] if row["name"] == capa_ok.name
+        )
+        self.assertEqual(ok_row["effectiveness"], "Effective")
+        self.assertIn(self.env.user.name, ok_row["verification"])
+
+        filtered = self._wizard(
+            date(2026, 4, 1),
+            date(2026, 4, 30),
+            partner_ids=[(6, 0, self.other_partner.ids)],
+        )
+        self.assertEqual(
+            [row["name"] for row in filtered._get_trend_data()["capas"]],
+            [capa_open.name],
+        )
+
+        html, _report_type = (
+            self.env["ir.actions.report"]
+            .with_context(lang="en_US")
+            ._render_qweb_html(
+                "field_operation_pest_ipm.pest_ipm_trend_report", wizard.ids
+            )
+        )
+        for needle in (
+            b"Corrective and Preventive Actions (CAPA)",
+            capa_ok.name.encode(),
+            b"Verified",
+            b"Effective",
+            b"Follow-up visit clean",
+        ):
+            self.assertIn(needle, html)
+
+    def _capa(self, site=None, **vals):
+        values = {
+            "site_id": (site or self._site()).id,
+            "problem": "Rodent activity behind the loading dock",
+            "action_plan": "Seal the gap and add two bait stations",
+        }
+        values.update(vals)
+        return self.env["field.operation.pest.capa"].create(values)

@@ -39,7 +39,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
 | `field_operation_pest_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Pest Common |
-| `field_operation_pest_ipm` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest IPM |
+| `field_operation_pest_ipm` | `19.0.1.4.0` | AGPL-3 | Field Operation Pest IPM |
 | `field_operation_repeat` | `19.0.1.1.0` | AGPL-3 | Field Operation Repeat |
 | `field_operation_report` | `19.0.1.2.0` | AGPL-3 | Field Operation Report |
 | `field_operation_resequence` | `19.0.1.0.0` | AGPL-3 | Field Operation Resequence |
@@ -121,6 +121,31 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
   forms_pest/disinfect kurulu) `--test-tags=/field_operation_mobile` → 59 test
   geçti; canlı FCM'e karşı sahte FID ile OAuth2 token alındı ve FCM
   `UNREGISTERED` yanıtı doğru sınıflandırıldı.
+
+## [field_operation_pest_ipm: 19.0.1.4.0] — 2026-12-19 — #126
+
+### BRC/IFS trend raporu: CAPA, trend grafiği, yakalama analizi, problem alanları
+
+- Yeni model `field.operation.pest.capa` (CAPA Actions): tesis/istasyon/tespit
+  bağlantısı, aksiyon tipi (düzeltici/önleyici), problem, kök neden, aksiyon
+  planı, sorumlu, açılış/termin/kapanış tarihleri, durum (Açık → Devam Ediyor →
+  Tamamlandı → Doğrulandı / İptal), etkinlik doğrulaması (Bekliyor / Etkin /
+  Etkin Değil; doğrulama tarihi, doğrulayan, doğrulama notu). `CAPA-00001`
+  otomatik referans; gecikmiş aksiyon hesabı ve arama filtresi. Kontroller:
+  bağlı istasyon/tespit aynı tesiste olmalı; tarihler açılıştan önce olamaz;
+  etkinlik alanları birlikte doldurulur; Doğrulandı için doğrulama zorunlu.
+- CAPA menüsü (Pest IPM → CAPA Actions), list/form/search view'ları, ACL
+  (user read/write/create, manager tam yetki; saha çalışanı erişemez), tesis
+  formunda CAPA akıllı düğmesi ve `action_view_capas`.
+- IPM Trend Raporu'na yeni bölümler: dönem bazlı aktivite trend grafiği (JS'siz
+  CSS çubuklar; eşiği aşan dönemler amber), problem alanları tablosu (şiddet,
+  etkilenen istasyon, aşım sayısı, en kötü adet/eşik, toplam adet; en fazla 10
+  tesis), istasyon tipine göre yakalama analizi (istasyon, tespit, adet, pay,
+  istasyon başına ortalama), CAPA özeti ve tablosu (etkinlik doğrulaması ve
+  doğrulama notuyla). Müşteri/tesis filtreleri CAPA kapsamına uygulanır.
+- i18n: pot/tr.po yeni metinlerle güncellendi (203/203); README sürüm
+  19.0.1.4.0 ve metrik tanımları. Testler 25/25 (5 yeni test); 3 sayfalık
+  örnek render incelendi.
 
 ## [field_operation_pest_ipm: 19.0.1.3.0] — 2026-12-19 — #125
 

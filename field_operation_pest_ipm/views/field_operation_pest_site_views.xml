@@ -29,6 +29,11 @@
                             <field name="station_count" widget="statinfo"
                                    string="Stations"/>
                         </button>
+                        <button name="action_view_capas" type="object"
+                                class="oe_stat_button" icon="fa-wrench">
+                            <field name="capa_count" widget="statinfo"
+                                   string="CAPA"/>
+                        </button>
                     </div>
                     <div class="oe_title">
                         <label for="name"/>

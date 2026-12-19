@@ -1,7 +1,7 @@
 # Field Operation Pest IPM
 
 > Haşere kontrol servisleri için entegre zararlı yönetimi (IPM) izleme katmanı.
-> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.1.0`
+> Softteknik Bilişim · Odoo 19 · AGPL-3 · sürüm `19.0.1.4.0`
 
 ## 1. Genel Bakış
 
@@ -22,13 +22,27 @@ saha izleme verisini tutar:
 - **Zararlı türü alt kırılımı**: `field.operation.pest.type` bu modül kurulu
   iken iki seviyeli hiyerarşi taşır (`parent_id` / `child_ids`); ör. `Fare` →
   `Ev faresi`, `Lağım faresi`. Görünen ad `Fare / Lağım faresi` olur.
+- **CAPA Actions** (`field.operation.pest.capa`): düzeltici/önleyici faaliyet
+  kaydı; tesis, istasyon/tespit bağlantısı, problem, kök neden, aksiyon planı,
+  sorumlu, açılış/termin/kapanış tarihleri, durum (Açık → Devam Ediyor →
+  Tamamlandı → Doğrulandı / İptal) ve etkinlik doğrulaması (etkin / etkin
+  değil / bekliyor, doğrulama tarihi, doğrulayan, doğrulama notu). Referans
+  `CAPA-00001` olarak otomatik üretilir; termini geçmiş ve kapanmamış aksiyon
+  `Gecikmiş` işaretlenir.
 - **Threshold Exceeded**: eşiği aşan tespitlerin listesi.
 - **IPM Trend Analysis**: tespitler üzerinde list/pivot/graph ekranları;
   pivot ve graph müşteri → lokasyon kırılımıyla, dönem sütunlarıyla çalışır.
-- **IPM Trend Report (PDF)**: müşteri → lokasyon satırları × dönem sütunları
-  (adet), hiyerarşik zararlı türü dağılımı, eşik aşım tablosu ve özet
-  göstergeler; müşteri, tesis ve zararlı türü filtresiyle (A4 yatay). Tablo en
-  fazla 12 dönem sütunu taşır; daha uzun aralıkta gruplamayı kaba seçin.
+- **IPM Trend Report (PDF)**: özet göstergeler, dönem bazlı aktivite trend
+  grafiği (CSS çubuklar; eşiği aşan dönemler sarı), müşteri → lokasyon
+  satırları × dönem sütunları (adet), hiyerarşik zararlı türü dağılımı, eşik
+  aşım tablosu, **problem alanları** (eşiği aşan tesisler; şiddet, etkilenen
+  istasyon, aşım sayısı, en kötü adet/eşik, toplam adet), **istasyon tipine
+  göre yakalama analizi** (istasyon, tespit, adet, pay, istasyon başına
+  ortalama) ve **CAPA tablosu + etkinlik doğrulaması** (özet satırı: açık /
+  devam ediyor / tamamlandı / doğrulandı / iptal / etkin / etkin değil /
+  doğrulama bekliyor / gecikmiş). Müşteri, tesis ve zararlı türü filtresiyle
+  (A4 yatay); en fazla 12 dönem sütunu taşır, daha uzun aralıkta gruplamayı
+  kaba seçin.
 
 ## 2. Bağımlılıklar
 
@@ -63,6 +77,22 @@ saha izleme verisini tutar:
 - **Eşik aşım tablosu**: en güncel 10 tespit; toplam aşım sayısı özette tam
   görünür, tablo kısaltıldığında raporda "Showing the latest 10 of N" notu
   basılır.
+- **Aktivite trend grafiği**: dönem başına toplam zararlı adedi; çubuk
+  yüksekliği en yüksek döneme oranlıdır (tepe dönem 62px), o dönemde eşiği
+  aşan tespit varsa çubuk amber (`#facc15`), yoksa çay yeşilidir (`#1e5b3e`).
+- **Yakalama (catch) analizi**: dönemde tespit olan istasyonların tipi (yem,
+  yapışkan, ışık, feromon, diğer) bazında istasyon sayısı, tespit sayısı,
+  zararlı adedi, payı ve istasyon başına ortalama adedi.
+- **Problem alanları**: yalnız eşiği aşan tespiti olan tesisler; satır bazında
+  en yüksek tespit şiddeti (Düşük/Orta/Yüksek), etkilenen farklı istasyon
+  sayısı, aşım sayısı, en kötü `adet / eşik` ve tesisteki toplam adet. Sıralama
+  şiddet → aşım sayısı → toplam adet; en fazla 10 tesis listelenir, fazlası
+  notla belirtilir.
+- **CAPA kapsamı**: dönemle kesişen aksiyonlar (açılış tarihi dönem sonundan
+  önce/aynı ve kapanış tarihi yok ya da dönem başından sonra/aynı). Müşteri ve
+  tesis filtreleri uygulanır; zararlı türü filtresi CAPA'ya uygulanmaz.
+- **Gecikmiş aksiyon**: termin tarihi bugünden önce ve durum Açık / Devam
+  Ediyor ise doğrudur (Tamamlandı, Doğrulandı, İptal kapanmış sayılır).
 
 ## 4. Kroki ve koordinat
 
@@ -91,3 +121,10 @@ bileşeniyle eklenecektir.
   yalnız IPM kuruluyken vardır).
 - IPM menüleri ve ekranları `service_group_all` (Head Office) grubuna açıktır;
   saha çalışanı (`service_group_worker`) IPM modellerine ACL üzerinden erişemez.
+- Trend grafiği JS/canvas kullanmadan CSS çubuklarla çizilir (wkhtmltopdf
+  uyumu); çizgi grafiği yoktur.
+- İstasyon kayıp/hasar durumu takibi ve yıllık derin değerlendirme tarihi alanı
+  bu sürümde yoktur; CAPA kayıtları istasyon/tespit seviyesinde manuel açılır.
+- Doğrulanmış (`verified`) CAPA için doğrulama tarihi, doğrulayan ve etkinlik
+  sonucu zorunludur; etkinlik alanlarından biri girildiyse üçü birlikte
+  doldurulmalıdır.

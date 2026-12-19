@@ -51,6 +51,22 @@
                             .o_pest_ipm_report .ipm-printed { margin-top: 14px; font-size: 10px;
                                 font-style: italic; color: #15402b; }
 
+                            /* Trend chart: pure CSS bars, no JS/canvas (wkhtmltopdf). */
+                            .o_pest_ipm_report .ipm-chart { width: 100%; margin: 0;
+                                border-collapse: collapse; table-layout: fixed; }
+                            .o_pest_ipm_report .ipm-chart td { border: none; padding: 0 3px;
+                                vertical-align: bottom; text-align: center; }
+                            .o_pest_ipm_report .ipm-chart .ipm-chart-val { height: 13px;
+                                font-size: 8.5px; font-weight: 700; color: #1e5b3e; }
+                            .o_pest_ipm_report .ipm-chart .ipm-chart-track { height: 62px;
+                                border-bottom: 1.5px solid #1e5b3e; }
+                            .o_pest_ipm_report .ipm-chart .ipm-chart-bar { width: 58%;
+                                margin-left: auto; margin-right: auto; }
+                            .o_pest_ipm_report .ipm-chart .ipm-chart-lbl { padding-top: 2px;
+                                font-size: 8px; color: #15402b; text-transform: uppercase; }
+                            .o_pest_ipm_report .ipm-capa-sub { font-size: 8.5px; line-height: 1.35;
+                                font-style: normal; color: #15402b; }
+
                             .o_pest_ipm_report tr { page-break-inside: avoid; }
                             .o_pest_ipm_report .ipm-keep { page-break-inside: avoid; }
                             .o_pest_ipm_report thead { display: table-header-group; }
@@ -111,6 +127,27 @@
                                     <span t-out="data['totals']['stations']"/>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="ipm-keep">
+                            <h3>Activity Trend (Pest Count per Period)</h3>
+                            <table class="ipm-chart">
+                                <tr>
+                                    <td t-foreach="data['chart']" t-as="bar">
+                                        <div class="ipm-chart-val">
+                                            <span t-out="bar['count']"/>
+                                        </div>
+                                        <div class="ipm-chart-track">
+                                            <div class="ipm-chart-bar"
+                                                 t-attf-style="height: {{ bar['height'] }}px; margin-top: {{ bar['offset'] }}px; background: {{ '#facc15' if bar['over'] else '#1e5b3e' }};"/>
+                                        </div>
+                                        <div class="ipm-chart-lbl">
+                                            <span t-out="bar['label']"/>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p class="ipm-note" t-out="data['chart_note']"/>
                         </div>
 
                         <div>
@@ -255,6 +292,195 @@
                             </table>
                             <p class="ipm-note" t-if="not data['exceedances']">
                                 No detection above its station threshold in the period.
+                            </p>
+                        </div>
+
+                        <div class="ipm-keep">
+                            <h3>Problem Areas</h3>
+                            <p class="ipm-note" t-if="data['problem_area_note']"
+                               t-out="data['problem_area_note']"/>
+                            <table t-if="data['problem_areas']" class="ipm-table">
+                                <colgroup>
+                                    <col style="width:9%;"/>
+                                    <col style="width:22%;"/>
+                                    <col style="width:21%;"/>
+                                    <col style="width:11%;"/>
+                                    <col style="width:11%;"/>
+                                    <col style="width:14%;"/>
+                                    <col style="width:12%;"/>
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>Severity</th>
+                                        <th>Customer</th>
+                                        <th>Site</th>
+                                        <th class="text-end">Stations Affected</th>
+                                        <th class="text-end">Over Threshold</th>
+                                        <th class="text-end">Worst Count / Threshold</th>
+                                        <th class="text-end">Pest Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['problem_areas']" t-as="row">
+                                        <td><span t-out="row['severity_label']"/></td>
+                                        <td><span t-out="row['customer']"/></td>
+                                        <td><span t-out="row['site']"/></td>
+                                        <td class="text-end">
+                                            <span t-out="row['stations']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="row['exceedances']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="row['worst_text']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="row['total']"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="ipm-note" t-if="not data['problem_areas']">No site with a detection above its station threshold in the period.</p>
+                        </div>
+
+                        <div class="ipm-keep">
+                            <h3>Catch Analysis by Station Type</h3>
+                            <table t-if="data['catch']['rows']" class="ipm-table">
+                                <colgroup>
+                                    <col style="width:28%;"/>
+                                    <col style="width:12%;"/>
+                                    <col style="width:14%;"/>
+                                    <col style="width:14%;"/>
+                                    <col style="width:14%;"/>
+                                    <col style="width:18%;"/>
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>Station Type</th>
+                                        <th class="text-end">Stations</th>
+                                        <th class="text-end">Detections</th>
+                                        <th class="text-end">Pest Count</th>
+                                        <th class="text-end">Share (%)</th>
+                                        <th class="text-end">Avg per Station</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['catch']['rows']" t-as="row">
+                                        <td><span t-out="row['type']"/></td>
+                                        <td class="text-end">
+                                            <span t-out="row['stations']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="row['detections']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="row['count']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="row['share_text']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="row['average_text']"/>
+                                        </td>
+                                    </tr>
+                                    <tr class="fw-bold">
+                                        <td><span t-out="data['catch']['totals']['type']"/></td>
+                                        <td class="text-end">
+                                            <span t-out="data['catch']['totals']['stations']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['catch']['totals']['detections']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['catch']['totals']['count']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['catch']['totals']['share_text']"/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="data['catch']['totals']['average_text']"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="ipm-note" t-if="not data['catch']['rows']">
+                                No station activity in the selected period.
+                            </p>
+                        </div>
+
+                        <div>
+                            <h3>Corrective and Preventive Actions (CAPA)</h3>
+                            <p class="ipm-note" t-if="data['capas']"
+                               t-out="data['capa_summary_text']"/>
+                            <table t-if="data['capas']" class="ipm-table">
+                                <colgroup>
+                                    <col style="width:8%;"/>
+                                    <col style="width:15%;"/>
+                                    <col style="width:7%;"/>
+                                    <col style="width:24%;"/>
+                                    <col style="width:9%;"/>
+                                    <col style="width:7%;"/>
+                                    <col style="width:7%;"/>
+                                    <col style="width:7%;"/>
+                                    <col style="width:6%;"/>
+                                    <col style="width:10%;"/>
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th>Ref</th>
+                                        <th>Site</th>
+                                        <th>Type</th>
+                                        <th>Problem and Action</th>
+                                        <th>Responsible</th>
+                                        <th>Opened</th>
+                                        <th>Due</th>
+                                        <th>Closed</th>
+                                        <th>Status</th>
+                                        <th>Effectiveness</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="data['capas']" t-as="row">
+                                        <td><span t-out="row['name']"/></td>
+                                        <td>
+                                            <div><span t-out="row['customer']"/></div>
+                                            <div class="ipm-capa-sub"
+                                                 t-out="row['site']"/>
+                                        </td>
+                                        <td><span t-out="row['type']"/></td>
+                                        <td>
+                                            <div><span t-out="row['problem']"/></div>
+                                            <div class="ipm-capa-sub"
+                                                 t-if="row['root_cause']">
+                                                <span>Cause: </span>
+                                                <span t-out="row['root_cause']"/>
+                                            </div>
+                                            <div class="ipm-capa-sub">
+                                                <span>Action: </span>
+                                                <span t-out="row['action_plan']"/>
+                                            </div>
+                                        </td>
+                                        <td><span t-out="row['responsible']"/></td>
+                                        <td><span t-out="row['date_open']"/></td>
+                                        <td><span t-out="row['date_deadline']"/></td>
+                                        <td><span t-out="row['date_closed']"/></td>
+                                        <td><span t-out="row['state']"/></td>
+                                        <td>
+                                            <div><span t-out="row['effectiveness']"/></div>
+                                            <div class="ipm-capa-sub"
+                                                 t-if="row['verification']">
+                                                <span t-out="row['verification']"/>
+                                            </div>
+                                            <div class="ipm-capa-sub"
+                                                 t-if="row['verification_note']">
+                                                <span t-out="row['verification_note']"/>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="ipm-note" t-if="not data['capas']">
+                                No CAPA action recorded in the selected period.
                             </p>
                         </div>
 

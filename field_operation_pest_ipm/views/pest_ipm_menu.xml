@@ -37,6 +37,12 @@
               action="action_field_operation_pest_ipm_trend"
               sequence="50"/>
 
+    <menuitem id="menu_field_operation_pest_ipm_capas"
+              name="CAPA Actions"
+              parent="menu_field_operation_pest_ipm"
+              action="action_field_operation_pest_ipm_capas"
+              sequence="45"/>
+
     <menuitem id="menu_field_operation_pest_ipm_report"
               name="IPM Trend Report"
               parent="menu_field_operation_pest_ipm"

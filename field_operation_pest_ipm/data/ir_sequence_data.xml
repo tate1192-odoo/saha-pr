@@ -8,4 +8,12 @@
         <field name="padding">5</field>
         <field name="company_id" eval="False"/>
     </record>
+    <!-- Reference of the CAPA actions (field.operation.pest.capa.name). -->
+    <record id="seq_field_pest_capa" model="ir.sequence">
+        <field name="name">Field Pest IPM CAPA Action</field>
+        <field name="code">field.pest.capa</field>
+        <field name="prefix">CAPA-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
 </odoo>
