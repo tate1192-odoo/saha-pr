@@ -34,7 +34,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_invoice` | `19.0.1.0.1` | AGPL-3 | Field Operation Invoice |
 | `field_operation_machine` | `19.0.1.2.0` | AGPL-3 | Field Operation Machine |
 | `field_operation_map` | `19.0.1.1.0` | AGPL-3 | Field Operation Map |
-| `field_operation_mobile_api` | `19.0.1.4.0` | AGPL-3 | Field Operation Mobile API |
+| `field_operation_mobile_api` | `19.0.1.4.1` | AGPL-3 | Field Operation Mobile API |
 | `field_operation_mobile_demo` | `19.0.1.0.0` | AGPL-3 | Field Operation Mobile Demo |
 | `field_operation_pest` | `19.0.1.3.0` | AGPL-3 | Field Operation Pest Form |
 | `field_operation_pest_analysis` | `19.0.1.0.1` | AGPL-3 | Field Operation Pest Analysis |
@@ -48,6 +48,25 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation_mobile_api: 19.0.1.4.1] — 2026-12-19 — #127
+
+### Eski modül adından otomatik geçiş
+
+- `pre_init_hook` eklendi (`hooks.py`): veritabanında `field_operation_mobile`
+  kaydı API modülüne aitse `ir_model_data` satırları ve
+  `ir_module_module_dependency` adları `field_operation_mobile_api`'ya taşınır,
+  eski `ir_module_module` satırı silinir. Cron ve kayıt kuralları çoğalmaz,
+  elle temizlik gerekmez; `-i field_operation_mobile_api` (ya da bağımlı bir
+  modülün `-u`'su) yeterlidir.
+- Aynı addaki `/saha` PWA modülüne (saha-mobil) ait kurulumlara dokunulmaz:
+  yalnız API'nin tanımladığı XML ID'ler (ör. `ir_cron_push_send`,
+  `access_mobile_token_system`) işaret olarak kullanılır, bunlar yoksa hook
+  hiçbir şey yapmaz.
+- Modellerin teknik adları (`field.operation.mobile.*`) ve tablolar aynı
+  kaldığı için tablo/kolon taşıma yoktur.
+- Test: `test_mobile_module_rename.py` iki senaryoyu kapsar (API kurulumu
+  devralınır / PWA kurulumu korunur).
 
 ## [field_operation_mobile_api: 19.0.1.4.0 · field_operation_forms_mobile: 19.0.1.0.0 · field_operation_mobile_demo: 19.0.1.0.0] — 2026-12-16 — #117
 
