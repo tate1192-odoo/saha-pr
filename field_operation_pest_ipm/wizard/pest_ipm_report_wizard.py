@@ -18,6 +18,12 @@ GROUP_BY_SELECTION = [
 #: Columns the landscape table can hold without running over the page edge.
 MAX_PERIOD_COLUMNS = 12
 
+#: Height in pixels of the trend chart plot area (matches .ipm-chart-track).
+CHART_HEIGHT_PX = 62
+
+#: Sites listed in the problem areas table before it is truncated.
+PROBLEM_AREA_LIMIT = 10
+
 
 class FieldOperationPestIpmReportWizard(models.TransientModel):
     """Filters and aggregation of the IPM trend report.
@@ -362,6 +368,280 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
             for detection in detections
         ]
 
+    def _get_exceedance_periods(self, domain, granularity, keys):
+        """Over-threshold detection count of every period; empty stays zero."""
+        counts = {key: 0 for key in keys}
+        for bucket, detection_count in self.env[
+            "field.operation.pest.detection"
+        ]._read_group(
+            domain + [("is_over_threshold", "=", True)],
+            [granularity],
+            ["__count"],
+        ):
+            key = self._period_key(bucket)
+            if key in counts:
+                counts[key] = detection_count
+        return counts
+
+    def _get_chart_rows(self, periods, period_counts, period_exceedances):
+        """Bar per period for the trend chart; height is relative to the peak."""
+        max_count = max(period_counts.values()) if period_counts else 0
+        rows = []
+        for period in periods:
+            key = period["key"]
+            count = period_counts.get(key, 0)
+            height = (
+                max(2, int(round(CHART_HEIGHT_PX * count / max_count)))
+                if max_count and count
+                else 0
+            )
+            rows.append(
+                {
+                    "label": period["label"],
+                    "count": count,
+                    "exceedances": period_exceedances.get(key, 0),
+                    "height": height,
+                    "offset": CHART_HEIGHT_PX - height,
+                    "over": bool(period_exceedances.get(key, 0)),
+                }
+            )
+        return rows, max_count
+
+    def _get_catch_analysis(self, domain):
+        """Catch (pest count) per station type with share and average."""
+        detection_model = self.env["field.operation.pest.detection"]
+        station_model = self.env["field.operation.pest.station"]
+        station_totals = {}
+        for station, pest_count, detection_count in detection_model._read_group(
+            domain, ["station_id"], ["count:sum", "__count"]
+        ):
+            if station:
+                station_totals[station.id] = (pest_count or 0, detection_count)
+        type_labels = dict(
+            station_model._fields["station_type"]._description_selection(self.env)
+        )
+        buckets = defaultdict(lambda: {"stations": 0, "detections": 0, "count": 0})
+        for station in station_model.browse(list(station_totals)):
+            bucket = buckets[station.station_type or "other"]
+            pest_count, detection_count = station_totals[station.id]
+            bucket["stations"] += 1
+            bucket["detections"] += detection_count
+            bucket["count"] += pest_count
+        total_count = sum(bucket["count"] for bucket in buckets.values())
+        total_stations = sum(bucket["stations"] for bucket in buckets.values())
+        total_detections = sum(
+            bucket["detections"] for bucket in buckets.values()
+        )
+
+        def _share(amount):
+            return round(100.0 * amount / total_count, 1) if total_count else 0.0
+
+        def _row(label, stations, detections, count):
+            return {
+                "type": label,
+                "stations": stations,
+                "detections": detections,
+                "count": count,
+                "share": _share(count),
+                "share_text": formatLang(self.env, _share(count), digits=1),
+                "average_text": formatLang(
+                    self.env, count / stations if stations else 0.0, digits=1
+                ),
+            }
+
+        rows = [
+            _row(
+                type_labels.get(key, key),
+                bucket["stations"],
+                bucket["detections"],
+                bucket["count"],
+            )
+            for key, bucket in sorted(
+                buckets.items(), key=lambda item: (-item[1]["count"], item[0])
+            )
+        ]
+        totals = _row(
+            "Total", total_stations, total_detections, total_count
+        )
+        return {"rows": rows, "totals": totals}
+
+    def _get_problem_areas(self, domain):
+        """Sites with detections above threshold, ranked by severity."""
+        detection_model = self.env["field.operation.pest.detection"]
+        severity_labels = dict(
+            detection_model._fields["severity"]._description_selection(self.env)
+        )
+        severity_rank = {"low": 1, "medium": 2, "high": 3}
+        buckets = {}
+        exceedances = detection_model.search(
+            domain + [("is_over_threshold", "=", True)]
+        )
+        for detection in exceedances:
+            site = detection.site_id
+            if not site:
+                continue
+            bucket = buckets.setdefault(
+                site.id,
+                {
+                    "site": site,
+                    "stations": set(),
+                    "exceedances": 0,
+                    "severity": "low",
+                    "worst_count": 0,
+                    "worst_threshold": 0,
+                    "worst_excess": 0,
+                    "worst_ratio": 0.0,
+                },
+            )
+            bucket["stations"].add(detection.station_id.id)
+            bucket["exceedances"] += 1
+            if severity_rank.get(detection.severity, 0) > severity_rank.get(
+                bucket["severity"], 0
+            ):
+                bucket["severity"] = detection.severity
+            excess = detection.count - detection.activity_threshold
+            ratio = (
+                detection.count / detection.activity_threshold
+                if detection.activity_threshold
+                else float(detection.count)
+            )
+            if (excess, ratio) > (bucket["worst_excess"], bucket["worst_ratio"]):
+                bucket["worst_excess"] = excess
+                bucket["worst_ratio"] = ratio
+                bucket["worst_count"] = detection.count
+                bucket["worst_threshold"] = detection.activity_threshold
+        site_counts = {}
+        for site, pest_count in detection_model._read_group(
+            domain, ["site_id"], ["count:sum"]
+        ):
+            if site:
+                site_counts[site.id] = pest_count or 0
+        rows = []
+        for site_id, bucket in buckets.items():
+            site = bucket["site"]
+            worst_text = (
+                f"{bucket['worst_count']} / {bucket['worst_threshold']}"
+            )
+            rows.append(
+                {
+                    "customer": site.partner_id.name or "",
+                    "site": site.name or "",
+                    "stations": len(bucket["stations"]),
+                    "exceedances": bucket["exceedances"],
+                    "severity": bucket["severity"],
+                    "severity_label": severity_labels.get(
+                        bucket["severity"], bucket["severity"]
+                    ),
+                    "worst_text": worst_text,
+                    "total": site_counts.get(site_id, 0),
+                }
+            )
+        rows.sort(
+            key=lambda row: (
+                -severity_rank.get(row["severity"], 0),
+                -row["exceedances"],
+                -row["total"],
+                row["site"],
+            )
+        )
+        note = ""
+        total_sites = len(rows)
+        if total_sites > PROBLEM_AREA_LIMIT:
+            rows = rows[:PROBLEM_AREA_LIMIT]
+            note = _(
+                "Showing the top %(shown)s of %(total)s sites with detections"
+                " above their station threshold.",
+                shown=len(rows),
+                total=total_sites,
+            )
+        return rows, note
+
+    def _get_capas(self):
+        """CAPA actions overlapping the period (open or closed within it)."""
+        capa_model = self.env["field.operation.pest.capa"]
+        domain = [
+            ("date_open", "<=", self.date_to),
+            "|",
+            ("date_closed", "=", False),
+            ("date_closed", ">=", self.date_from),
+        ]
+        if self.partner_ids:
+            domain.append(("partner_id", "in", self.partner_ids.ids))
+        if self.site_ids:
+            domain.append(("site_id", "in", self.site_ids.ids))
+        capas = capa_model.search(domain, order="date_open desc, id desc")
+        type_labels = dict(
+            capa_model._fields["action_type"]._description_selection(self.env)
+        )
+        state_labels = dict(
+            capa_model._fields["state"]._description_selection(self.env)
+        )
+        eff_labels = dict(
+            capa_model._fields["effectiveness"]._description_selection(self.env)
+        )
+
+        def _display_date(value):
+            return format_date(self.env, value) if value else ""
+
+        rows = []
+        state_counts = defaultdict(int)
+        eff_counts = defaultdict(int)
+        overdue = 0
+        for capa in capas:
+            state_counts[capa.state] += 1
+            eff_counts[capa.effectiveness] += 1
+            if capa.is_overdue:
+                overdue += 1
+            verification = ""
+            if capa.verification_date:
+                parts = [format_date(self.env, capa.verification_date)]
+                if capa.verified_by:
+                    parts.append(capa.verified_by.name)
+                verification = " · ".join(part for part in parts if part)
+            rows.append(
+                {
+                    "name": capa.name,
+                    "customer": capa.partner_id.name or "",
+                    "site": capa.site_id.name or "",
+                    "type": type_labels.get(capa.action_type, capa.action_type),
+                    "problem": capa.problem,
+                    "root_cause": capa.root_cause or "",
+                    "action_plan": capa.action_plan,
+                    "responsible": capa.responsible_id.name or "",
+                    "date_open": _display_date(capa.date_open),
+                    "date_deadline": _display_date(capa.date_deadline),
+                    "date_closed": _display_date(capa.date_closed),
+                    "state": state_labels.get(capa.state, capa.state),
+                    "effectiveness": eff_labels.get(
+                        capa.effectiveness, capa.effectiveness
+                    ),
+                    "verification": verification,
+                    "verification_note": capa.verification_note or "",
+                    "is_overdue": capa.is_overdue,
+                }
+            )
+        summary = {
+            "total": len(rows),
+            "open": state_counts.get("open", 0),
+            "in_progress": state_counts.get("in_progress", 0),
+            "done": state_counts.get("done", 0),
+            "verified": state_counts.get("verified", 0),
+            "cancelled": state_counts.get("cancelled", 0),
+            "effective": eff_counts.get("effective", 0),
+            "not_effective": eff_counts.get("not_effective", 0),
+            "pending": eff_counts.get("pending", 0),
+            "overdue": overdue,
+        }
+        summary_text = _(
+            "Actions in scope: %(total)s · Open: %(open)s · In Progress:"
+            " %(in_progress)s · Done: %(done)s · Verified: %(verified)s ·"
+            " Cancelled: %(cancelled)s · Effective: %(effective)s · Not"
+            " Effective: %(not_effective)s · Pending verification:"
+            " %(pending)s · Overdue: %(overdue)s",
+            **summary,
+        )
+        return rows, summary, summary_text
+
     def _get_trend_data(self):
         """Aggregate the period into the shape the PDF report renders."""
         self.ensure_one()
@@ -377,6 +657,18 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
         exceedance_domain = domain + [("is_over_threshold", "=", True)]
         exceedance_total = detection_model.search_count(exceedance_domain)
         exceedances = self._get_exceedances(domain)
+        periods = [
+            {"key": key, "label": self._period_label(key)} for key in keys
+        ]
+        period_exceedances = self._get_exceedance_periods(
+            domain, granularity, keys
+        )
+        chart_rows, chart_max = self._get_chart_rows(
+            periods, period_counts, period_exceedances
+        )
+        catch = self._get_catch_analysis(domain)
+        problem_areas, problem_area_note = self._get_problem_areas(domain)
+        capas, capa_summary, capa_summary_text = self._get_capas()
         exceedance_note = ""
         if exceedance_total > len(exceedances):
             exceedance_note = _(
@@ -386,7 +678,21 @@ class FieldOperationPestIpmReportWizard(models.TransientModel):
                 total=exceedance_total,
             )
         return {
-            "periods": [{"key": key, "label": self._period_label(key)} for key in keys],
+            "periods": periods,
+            "chart": chart_rows,
+            "chart_max": chart_max,
+            "chart_note": _(
+                "Bar height = total pest count per period; amber bars mark"
+                " periods with detections above their station threshold"
+                " (peak: %(peak)s).",
+                peak=chart_max,
+            ),
+            "catch": catch,
+            "problem_areas": problem_areas,
+            "problem_area_note": problem_area_note,
+            "capas": capas,
+            "capa_summary": capa_summary,
+            "capa_summary_text": capa_summary_text,
             "locations": location_rows,
             "types": type_rows,
             "totals": {
