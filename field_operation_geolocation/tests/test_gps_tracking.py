@@ -325,7 +325,8 @@ class TestGpsTrackingModels(TransactionCase):
             cls.maps_website = cls.env["maps.website"].create(
                 {
                     "name": "Test Map",
-                    "lat_lon_url": "https://example.com/?lat={LATITUDE}&lon={LONGITUDE}",
+                    "lat_lon_url": "https://example.com/?lat={LATITUDE}"
+                    "&lon={LONGITUDE}",
                 }
             )
 

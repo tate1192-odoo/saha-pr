@@ -388,7 +388,8 @@ class TestPestTrendAnalysis(TransactionCase):
         self.assertIsNone(quantity_node.get("sum"))
 
         pivot = self.env.ref(
-            "field_operation_pest_analysis.view_field_operation_pesticide_analysis_pivot"
+            "field_operation_pest_analysis."
+            "view_field_operation_pesticide_analysis_pivot"
         )
         pivot_arch = etree.fromstring(pivot.arch)
         self.assertEqual(pivot_arch.get("js_class"), "pest_pesticide_pivot")
@@ -438,16 +439,20 @@ class TestPestTrendAnalysis(TransactionCase):
         )
         expected = {
             "list": self.env.ref(
-                "field_operation_pest_analysis.view_field_operation_pesticide_analysis_list"
+                "field_operation_pest_analysis."
+                "view_field_operation_pesticide_analysis_list"
             ),
             "pivot": self.env.ref(
-                "field_operation_pest_analysis.view_field_operation_pesticide_analysis_pivot"
+                "field_operation_pest_analysis."
+                "view_field_operation_pesticide_analysis_pivot"
             ),
             "graph": self.env.ref(
-                "field_operation_pest_analysis.view_field_operation_pesticide_analysis_graph"
+                "field_operation_pest_analysis."
+                "view_field_operation_pesticide_analysis_graph"
             ),
             "form": self.env.ref(
-                "field_operation_pest_analysis.view_field_operation_pesticide_analysis_form"
+                "field_operation_pest_analysis."
+                "view_field_operation_pesticide_analysis_form"
             ),
         }
         self.assertEqual(

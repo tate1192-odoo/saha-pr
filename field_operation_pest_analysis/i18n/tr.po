@@ -1,0 +1,522 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* field_operation_pest_analysis
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 21:07+0000\n"
+"PO-Revision-Date: 2026-12-26 21:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: field_operation_pest_analysis
+#: model:ir.actions.report,print_report_name:field_operation_pest_analysis.action_report_pest_trend
+msgid "'Pest Control Trend Report - %s' % (object.date_from)"
+msgstr "'Zararlı Kontrolü Trend Raporu - %s' % (object.date_from)"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid ""
+"-\n"
+"                                they stay outside the distribution above."
+msgstr ""
+"-\n"
+"                                yukarıdaki dağılımın dışında kalırlar."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "<strong>Customers:</strong>"
+msgstr "<strong>Müşteriler:</strong>"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "<strong>Group By:</strong>"
+msgstr "<strong>Gruplandırma:</strong>"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "<strong>Period:</strong>"
+msgstr "<strong>Dönem:</strong>"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "<strong>Services:</strong>"
+msgstr "<strong>İş Sayısı:</strong>"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid ""
+"A service may carry more than one pest type, so the type\n"
+"                                columns add up to more than the service total."
+msgstr ""
+"Bir servis birden fazla zararlı türü taşıyabilir; bu yüzden tür\n"
+"                                sütunlarının toplamı servis toplamından "
+"fazla olabilir."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Average days between services"
+msgstr "Servisler arası ortalama gün"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Avg. Gap (days)"
+msgstr "Ort. Aralık (gün)"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,help:field_operation_pest_analysis.field_field_operation_pesticide__report_date
+msgid ""
+"Calendar day of the service, copied from the operation so the pesticide "
+"lines can be grouped by period in the analysis views."
+msgstr ""
+"Servisin takvim günü; pestisit satırları analiz görünümlerinde döneme "
+"göre gruplanabilsin diye operasyondan kopyalanır."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_trend_wizard_form
+msgid "Cancel"
+msgstr "İptal"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,help:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__include_cancelled
+msgid "Cancelled services are left out of the analysis by default."
+msgstr "İptal edilen servisler varsayılan olarak analize dahil edilmez."
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__create_uid
+msgid "Created by"
+msgstr "Oluşturan"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__create_date
+msgid "Created on"
+msgstr "Oluşturulma"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+msgid "Customer"
+msgstr "Müşteri"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Customer Recurrence"
+msgstr "Müşteri Yinelenmesi"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Customers served"
+msgstr "Hizmet verilen müşteri"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Customers with more than one service"
+msgstr "Birden fazla servisi olan müşteriler"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Data Quality"
+msgstr "Veri Kalitesi"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation__display_name
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__display_name
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pesticide__display_name
+msgid "Display Name"
+msgstr "Ad Görünümü"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+msgid "District"
+msgstr "İlçe"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+msgid "Done"
+msgstr "Tamamlandı"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__date_to
+msgid "End Date"
+msgstr "Bitiş Tarihi"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.actions.act_window,help:field_operation_pest_analysis.action_field_operation_pest_analysis_quality
+msgid "Every pest service carries a pest type and a pesticide line."
+msgstr ""
+"Her zararlı kontrolü servisi bir zararlı türü ve bir pestisit satırı "
+"taşır."
+
+#. module: field_operation_pest_analysis
+#: model:ir.model,name:field_operation_pest_analysis.model_field_operation
+msgid "Field Operation"
+msgstr "Saha Operasyonu"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model,name:field_operation_pest_analysis.model_field_operation_pesticide
+msgid "Field Operation Pesticide"
+msgstr "Saha Operasyonu Pestisit"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__group_by
+msgid "Group By"
+msgstr "Gruplandırma"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation__id
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__id
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pesticide__id
+msgid "ID"
+msgstr "Kimlik"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__include_cancelled
+msgid "Include Cancelled"
+msgstr "İptalleri Dahil Et"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__write_uid
+msgid "Last Updated by"
+msgstr "Son Güncelleyen"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__write_date
+msgid "Last Updated on"
+msgstr "Son Güncelleme"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,help:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__pest_type_ids
+msgid "Leave empty to report every pest type."
+msgstr "Tüm zararlı türlerini raporlamak için boş bırakın."
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,help:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__team_ids
+msgid "Leave empty to report every team."
+msgstr "Tüm takımlar raporlansın isteniyorsa boş bırakın."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Lines"
+msgstr "Satırlar"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields.selection,name:field_operation_pest_analysis.selection__field_operation_pest_trend_wizard__group_by__month
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pesticide_analysis_search
+msgid "Month"
+msgstr "Ay"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Months"
+msgstr "Ay"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "New"
+msgstr "Yeni"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "New customers"
+msgstr "Yeni müşteriler"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+msgid "No Pest Type"
+msgstr "Zararlı Türü Yok"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+msgid "No Pesticide"
+msgstr "Pestisit Yok"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.actions.act_window,help:field_operation_pest_analysis.action_field_operation_pest_analysis
+msgid "No pest service in the selected period."
+msgstr "Seçilen dönemde zararlı kontrolü servisi yok."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.actions.act_window,help:field_operation_pest_analysis.action_field_operation_pesticide_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "No pesticide line in the selected period."
+msgstr "Seçilen dönemde pestisit satırı yok."
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,help:field_operation_pest_analysis.field_field_operation__pesticide_line_count
+msgid ""
+"Number of pesticide lines recorded on the service. Used as a measure in the "
+"pest control analysis."
+msgstr ""
+"Servise kaydedilen pestisit satırı sayısı. Zararlı kontrolü analizinde "
+"ölçü olarak kullanılır."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+msgid "Open"
+msgstr "Açık"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pesticide_analysis_search
+msgid "Period"
+msgstr "Dönem"
+
+#. module: field_operation_pest_analysis
+#: model:ir.actions.act_window,name:field_operation_pest_analysis.action_field_operation_pest_analysis
+#: model:ir.ui.menu,name:field_operation_pest_analysis.menu_field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_graph
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_pivot
+msgid "Pest Control Analysis"
+msgstr "Zararlı Kontrolü Analizi"
+
+#. module: field_operation_pest_analysis
+#: model:ir.actions.report,name:field_operation_pest_analysis.action_report_pest_trend
+#: model:ir.model,name:field_operation_pest_analysis.model_field_operation_pest_trend_wizard
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_trend_wizard_form
+msgid "Pest Control Trend Report"
+msgstr "Zararlı Kontrolü Trend Raporu"
+
+#. module: field_operation_pest_analysis
+#: model:ir.actions.act_window,name:field_operation_pest_analysis.action_field_operation_pest_analysis_quality
+#: model:ir.ui.menu,name:field_operation_pest_analysis.menu_field_operation_pest_quality
+msgid "Pest Data Quality"
+msgstr "Zararlı Veri Kalitesi"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_form
+msgid "Pest Service Analysis"
+msgstr "Zararlı Servis Analizi"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_list
+msgid "Pest Services"
+msgstr "Zararlı Servisleri"
+
+#. module: field_operation_pest_analysis
+#: model:ir.actions.act_window,name:field_operation_pest_analysis.action_field_operation_pest_trend_wizard
+#: model:ir.ui.menu,name:field_operation_pest_analysis.menu_field_operation_pest_trend_report
+msgid "Pest Trend Report"
+msgstr "Zararlı Trend Raporu"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+msgid "Pest Type"
+msgstr "Zararlı Türü"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Pest Type Distribution"
+msgstr "Zararlı Türü Dağılımı"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__pest_type_ids
+msgid "Pest Types"
+msgstr "Zararlı Türleri"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,help:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__unclassified_count
+msgid ""
+"Pest services of the period with no pest type. They are counted in the "
+"service total but cannot appear in the pest type breakdown."
+msgstr ""
+"Dönemin zararlı türü olmayan zararlı kontrolü servisleri. Servis "
+"toplamına dahil edilir ama zararlı türü dağılımında görünemez."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Pest services without a pest type"
+msgstr "Zararlı türü olmayan servisler"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Pest services without a pest type:"
+msgstr "Zararlı türü olmayan servisler:"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Pest services without a pesticide line"
+msgstr "Pestisit satırı olmayan servisler"
+
+#. module: field_operation_pest_analysis
+#: model:ir.actions.act_window,name:field_operation_pest_analysis.action_field_operation_pesticide_analysis
+#: model:ir.ui.menu,name:field_operation_pest_analysis.menu_field_operation_pesticide_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pesticide_analysis_graph
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pesticide_analysis_pivot
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pesticide_analysis_search
+msgid "Pesticide Consumption"
+msgstr "Pestisit Tüketimi"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pesticide_analysis_form
+msgid "Pesticide Line"
+msgstr "Pestisit Satırı"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation__pesticide_line_count
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_form
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pesticide_analysis_list
+msgid "Pesticide Lines"
+msgstr "Pestisit Satırları"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_trend_wizard_form
+msgid "Print PDF"
+msgstr "PDF Yazdır"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Printed by"
+msgstr "Yazdıran"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pesticide_analysis_search
+msgid "Product"
+msgstr "Ürün"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Quantity"
+msgstr "Miktar"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields.selection,name:field_operation_pest_analysis.selection__field_operation_pest_trend_wizard__group_by__quarter
+msgid "Quarter"
+msgstr "Çeyrek"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Repeat rate"
+msgstr "Tekrar oranı"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pesticide__report_date
+msgid "Report Date"
+msgstr "Rapor Tarihi"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Returning customers (history before the period)"
+msgstr "Geri dönen müşteriler (dönem öncesi geçmiş)"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pesticide__team_id
+msgid "Service Team"
+msgstr "Servis Ekibi"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,help:field_operation_pest_analysis.field_field_operation_pesticide__team_id
+msgid ""
+"Service team of the operation; used to filter the consumption analysis by "
+"team."
+msgstr ""
+"Operasyonun servis ekibi; tüketim analizini ekibe göre filtrelemek için "
+"kullanılır."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Services"
+msgstr "Servisler"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__operation_count
+msgid "Services in Scope"
+msgstr "Kapsamdaki İşler"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Services per Period and Pest Type"
+msgstr "Dönem ve Zararlı Türüne Göre Servisler"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Services without a customer"
+msgstr "Müşterisiz servisler"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid ""
+"Services without a customer are included in the service\n"
+"                                total but excluded from customer metrics."
+msgstr ""
+"Müşterisiz servisler servis toplamına\n"
+"                                dahil edilir, müşteri ölçümlerinden "
+"çıkarılır."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Share (%)"
+msgstr "Pay (%)"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_trend_wizard_form
+msgid ""
+"Some pest services of the period have no pest type. They are\n"
+"                    counted in the service total but cannot appear in the pest\n"
+"                    type breakdown; the “Pest Data Quality” screen lists them."
+msgstr ""
+"Dönemin bazı zararlı kontrolü servislerinin zararlı türü yok. Servis\n"
+"                    toplamına dahil edilirler ama zararlı türü "
+"dağılımında\n"
+"                    görünemezler; “Zararlı Veri Kalitesi” ekranı "
+"bunları listeler."
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__date_from
+msgid "Start Date"
+msgstr "Başlangıç Tarihi"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pest_analysis_search
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.view_field_operation_pesticide_analysis_search
+msgid "Team"
+msgstr "Ekip"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__team_ids
+msgid "Teams"
+msgstr "Ekipler"
+
+#. module: field_operation_pest_analysis
+#. odoo-python
+#: code:addons/field_operation_pest_analysis/wizard/pest_trend_wizard.py:0
+msgid "The end date cannot be before the start date."
+msgstr "Bitiş tarihi başlangıç tarihinden önce olamaz."
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Total"
+msgstr "Toplam"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "Unit"
+msgstr "Birim"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields,field_description:field_operation_pest_analysis.field_field_operation_pest_trend_wizard__unclassified_count
+msgid "Without Pest Type"
+msgstr "Zararlı Türü Olmayan"
+
+#. module: field_operation_pest_analysis
+#: model:ir.model.fields.selection,name:field_operation_pest_analysis.selection__field_operation_pest_trend_wizard__group_by__year
+msgid "Year"
+msgstr "Yıl"
+
+#. module: field_operation_pest_analysis
+#: model_terms:ir.ui.view,arch_db:field_operation_pest_analysis.pest_trend_report
+msgid "on"
+msgstr "tarihinde"

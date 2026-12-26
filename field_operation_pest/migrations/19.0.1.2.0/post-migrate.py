@@ -37,19 +37,30 @@ def migrate(cr, version):
         cr.execute(
             """
             UPDATE field_operation AS operation
-               SET hygiene = COALESCE(operation.hygiene, FALSE) OR COALESCE(form.hygiene, FALSE),
-                   infestation = COALESCE(operation.infestation, FALSE) OR COALESCE(form.infestation, FALSE),
-                   insulation = COALESCE(operation.insulation, FALSE) OR COALESCE(form.insulation, FALSE),
-                   storage = COALESCE(operation.storage, FALSE) OR COALESCE(form.storage, FALSE),
-                   efk_ift = COALESCE(operation.efk_ift, FALSE) OR COALESCE(form.efk_ift, FALSE),
-                   monitors = COALESCE(operation.monitors, FALSE) OR COALESCE(form.monitors, FALSE),
-                   others = COALESCE(operation.others, FALSE) OR COALESCE(form.others, FALSE),
+               SET hygiene = COALESCE(operation.hygiene, FALSE)
+                       OR COALESCE(form.hygiene, FALSE),
+                   infestation = COALESCE(operation.infestation, FALSE)
+                       OR COALESCE(form.infestation, FALSE),
+                   insulation = COALESCE(operation.insulation, FALSE)
+                       OR COALESCE(form.insulation, FALSE),
+                   storage = COALESCE(operation.storage, FALSE)
+                       OR COALESCE(form.storage, FALSE),
+                   efk_ift = COALESCE(operation.efk_ift, FALSE)
+                       OR COALESCE(form.efk_ift, FALSE),
+                   monitors = COALESCE(operation.monitors, FALSE)
+                       OR COALESCE(form.monitors, FALSE),
+                   others = COALESCE(operation.others, FALSE)
+                       OR COALESCE(form.others, FALSE),
                    residence = COALESCE(operation.residence, form.residence),
                    place = COALESCE(operation.place, form.place),
-                   application_method = COALESCE(operation.application_method, form.application_method),
-                   security_precautions = COALESCE(operation.security_precautions, form.security_precautions),
-                   responsible_manager_id = COALESCE(operation.responsible_manager_id, form.responsible_manager_id),
-                   application_place = COALESCE(operation.application_place, form.application_place)
+                   application_method = COALESCE(
+                       operation.application_method, form.application_method),
+                   security_precautions = COALESCE(
+                       operation.security_precautions, form.security_precautions),
+                   responsible_manager_id = COALESCE(
+                       operation.responsible_manager_id, form.responsible_manager_id),
+                   application_place = COALESCE(
+                       operation.application_place, form.application_place)
               FROM (
                   SELECT operation_id,
                          BOOL_OR(hygiene) AS hygiene,

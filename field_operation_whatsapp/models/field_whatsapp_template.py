@@ -26,7 +26,11 @@ class FieldWhatsAppTemplate(models.Model):
     available_fields = fields.Text(
         "Available Fields",
         help="Comma separated list of available field names",
-        default="name,partner_name,contact_name,operation_date,subject,description,solution,address,phone,sender_company,sender_phone,sender_user",
+        default=(
+            "name,partner_name,contact_name,operation_date,subject,"
+            "description,solution,address,phone,sender_company,sender_phone,"
+            "sender_user"
+        ),
     )
     template_category = fields.Selection(
         [

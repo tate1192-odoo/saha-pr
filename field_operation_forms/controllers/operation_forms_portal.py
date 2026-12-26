@@ -110,7 +110,8 @@ class FieldOperationFormsPortal(CustomerPortal):
 
     @http.route(
         [
-            "/my/operation_forms_detail/<int:operation_id>/form/customer_sign/<string:source>"
+            "/my/operation_forms_detail/<int:operation_id>/form/customer_sign/"
+            "<string:source>"
         ],
         type="jsonrpc",
         auth="public",
@@ -142,7 +143,8 @@ class FieldOperationFormsPortal(CustomerPortal):
 
     @http.route(
         [
-            "/my/operation_forms_detail/<int:operation_id>/form/staff_sign/<string:source>"
+            "/my/operation_forms_detail/<int:operation_id>/form/staff_sign/"
+            "<string:source>"
         ],
         type="jsonrpc",
         auth="public",

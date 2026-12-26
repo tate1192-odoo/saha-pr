@@ -1,0 +1,148 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* field_operation_resequence
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 21:07+0000\n"
+"PO-Revision-Date: 2026-12-26 21:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: field_operation_resequence
+#. odoo-python
+#: code:addons/field_operation_resequence/wizard/field_operation_resequence_wizard.py:0
+msgid ""
+"A field operation was created during the resequence. Run the operation again"
+" when the system is idle."
+msgstr ""
+
+#. module: field_operation_resequence
+#: model_terms:ir.ui.view,arch_db:field_operation_resequence.field_operation_resequence_wizard_view_form
+msgid ""
+"All active and archived field operations across every accessible\n"
+"                    company will be renumbered by creation date and ID. The sequence\n"
+"                    counter will be reset to the next available number."
+msgstr ""
+
+#. module: field_operation_resequence
+#: model_terms:ir.ui.view,arch_db:field_operation_resequence.field_operation_resequence_wizard_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: field_operation_resequence
+#: model:ir.model.fields,field_description:field_operation_resequence.field_field_operation_resequence_wizard__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: field_operation_resequence
+#: model:ir.model.fields,field_description:field_operation_resequence.field_field_operation_resequence_wizard__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: field_operation_resequence
+#: model:ir.model.fields,field_description:field_operation_resequence.field_field_operation_resequence_wizard__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: field_operation_resequence
+#. odoo-python
+#: code:addons/field_operation_resequence/wizard/field_operation_resequence_wizard.py:0
+msgid "Exactly one Field Operation sequence is required."
+msgstr ""
+
+#. module: field_operation_resequence
+#. odoo-python
+#: code:addons/field_operation_resequence/wizard/field_operation_resequence_wizard.py:0
+msgid ""
+"Field Operation numbers were generated concurrently. Run the resequence "
+"again when the system is idle."
+msgstr ""
+
+#. module: field_operation_resequence
+#: model:ir.model.fields,field_description:field_operation_resequence.field_field_operation_resequence_wizard__id
+msgid "ID"
+msgstr ""
+
+#. module: field_operation_resequence
+#: model:ir.model.fields,field_description:field_operation_resequence.field_field_operation_resequence_wizard__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: field_operation_resequence
+#: model:ir.model.fields,field_description:field_operation_resequence.field_field_operation_resequence_wizard__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: field_operation_resequence
+#. odoo-python
+#: code:addons/field_operation_resequence/wizard/field_operation_resequence_wizard.py:0
+msgid ""
+"Record rules hide some field operations. Resequencing is only allowed when "
+"every operation is visible."
+msgstr ""
+
+#. module: field_operation_resequence
+#: model_terms:ir.ui.view,arch_db:field_operation_resequence.field_operation_resequence_wizard_view_form
+msgid "Records to Process"
+msgstr ""
+
+#. module: field_operation_resequence
+#: model:ir.actions.act_window,name:field_operation_resequence.field_operation_resequence_wizard_action
+#: model:ir.model,name:field_operation_resequence.model_field_operation_resequence_wizard
+#: model_terms:ir.ui.view,arch_db:field_operation_resequence.field_operation_resequence_wizard_view_form
+msgid "Resequence Field Operations"
+msgstr ""
+
+#. module: field_operation_resequence
+#. odoo-python
+#: code:addons/field_operation_resequence/wizard/field_operation_resequence_wizard.py:0
+msgid ""
+"Resequencing requires access to every company with field operations: "
+"%(companies)s"
+msgstr ""
+
+#. module: field_operation_resequence
+#: model_terms:ir.ui.view,arch_db:field_operation_resequence.field_operation_resequence_wizard_view_form
+msgid "Start Resequence"
+msgstr ""
+
+#. module: field_operation_resequence
+#. odoo-python
+#: code:addons/field_operation_resequence/wizard/field_operation_resequence_wizard.py:0
+msgid ""
+"The Field Operation sequence must be active, global, without date ranges, "
+"and use an increment of 1."
+msgstr ""
+
+#. module: field_operation_resequence
+#. odoo-python
+#: code:addons/field_operation_resequence/wizard/field_operation_resequence_wizard.py:0
+msgid ""
+"The field operation list changed while the wizard was opening. Run the "
+"resequence again."
+msgstr ""
+
+#. module: field_operation_resequence
+#: model_terms:ir.ui.view,arch_db:field_operation_resequence.field_operation_resequence_wizard_view_form
+msgid ""
+"This change is irreversible for printed documents and other\n"
+"                    external records that contain the old reference. Do not run it\n"
+"                    while field operations are being created or edited."
+msgstr ""
+
+#. module: field_operation_resequence
+#: model_terms:ir.ui.view,arch_db:field_operation_resequence.field_operation_resequence_wizard_view_form
+msgid "This will permanently change all field operation numbers. Continue?"
+msgstr ""
+
+#. module: field_operation_resequence
+#: model:ir.model.fields,field_description:field_operation_resequence.field_field_operation_resequence_wizard__total_count
+msgid "Total Records"
+msgstr ""

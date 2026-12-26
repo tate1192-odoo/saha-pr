@@ -1,0 +1,309 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* field_operation_api
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 21:06+0000\n"
+"PO-Revision-Date: 2026-12-26 21:06+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_mobile_token__token_type__access
+msgid "Access"
+msgstr "Erişim"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_push_device__platform__android
+msgid "Android"
+msgstr "Android"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__app_version
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__app_version
+msgid "App Version"
+msgstr "Uygulama Sürümü"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__attempts
+msgid "Attempts"
+msgstr "Deneme Sayısı"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__body
+msgid "Body"
+msgstr "Gövde"
+
+#. module: field_operation_api
+#: model:ir.model.constraint,message:field_operation_api.constraint_field_operation_mobile_request_unique_user_request
+msgid "Bu istek kimliği bu kullanıcı için zaten kayıtlı."
+msgstr "Bu istek kimliği bu kullanıcı için zaten kayıtlı."
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_login_attempt__create_uid
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__create_uid
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__create_uid
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__create_uid
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__create_uid
+msgid "Created by"
+msgstr "Oluşturan"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_login_attempt__create_date
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__create_date
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__create_date
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__create_date
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__create_date
+msgid "Created on"
+msgstr "Oluşturulma"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__data
+msgid "Data"
+msgstr "Veri"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__device_name
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__device_name
+msgid "Device Name"
+msgstr "Cihaz Adı"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation__display_name
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_login_attempt__display_name
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__display_name
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__display_name
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__display_name
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_fcm__display_name
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__display_name
+msgid "Display Name"
+msgstr "Ad Görünümü"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__endpoint
+msgid "Endpoint"
+msgstr "Uç Nokta"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__error
+msgid "Error"
+msgstr "Hata"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__expires_at
+msgid "Expires At"
+msgstr "Bitiş Zamanı"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_push_device__target_type__token
+msgid "FCM registration token"
+msgstr "FCM kayıt belirteci"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_push_message__state__failed
+msgid "Failed"
+msgstr "Başarısız"
+
+#. module: field_operation_api
+#: model:ir.model,name:field_operation_api.model_field_operation
+msgid "Field Operation"
+msgstr "Saha Operasyonu"
+
+#. module: field_operation_api
+#: model:ir.model,name:field_operation_api.model_field_operation_mobile_request
+msgid "Field Operation Mobile Idempotency Record"
+msgstr "Saha Operasyonu Mobil Yinelenen İstek Kaydı"
+
+#. module: field_operation_api
+#: model:ir.model,name:field_operation_api.model_field_operation_mobile_login_attempt
+msgid "Field Operation Mobile Login Attempt"
+msgstr "Saha Operasyonu Mobil Giriş Denemesi"
+
+#. module: field_operation_api
+#: model:ir.model,name:field_operation_api.model_field_operation_mobile_token
+msgid "Field Operation Mobile Token"
+msgstr "Saha Operasyonu Mobil Belirteci"
+
+#. module: field_operation_api
+#: model:ir.actions.server,name:field_operation_api.ir_cron_purge_mobile_requests_ir_actions_server
+msgid "Field Operation Mobile: purge idempotency records"
+msgstr "Saha Operasyonu Mobil: yinelenen istek kayıtlarını temizle"
+
+#. module: field_operation_api
+#: model:ir.actions.server,name:field_operation_api.ir_cron_push_purge_ir_actions_server
+msgid "Field Operation Mobile: purge old push messages"
+msgstr "Saha Operasyonu Mobil: eski push mesajlarını temizle"
+
+#. module: field_operation_api
+#: model:ir.actions.server,name:field_operation_api.ir_cron_push_send_ir_actions_server
+msgid "Field Operation Mobile: send push notifications"
+msgstr "Saha Operasyonu Mobil: push bildirimlerini gönder"
+
+#. module: field_operation_api
+#: model:ir.model,name:field_operation_api.model_field_operation_push_fcm
+msgid "Field Operation Push (Firebase Cloud Messaging HTTP v1)"
+msgstr "Saha Operasyonu Push (Firebase Cloud Messaging HTTP v1)"
+
+#. module: field_operation_api
+#: model:ir.model,name:field_operation_api.model_field_operation_push_device
+msgid "Field Operation Push Device"
+msgstr "Saha Operasyonu Push Cihazı"
+
+#. module: field_operation_api
+#: model:ir.model,name:field_operation_api.model_field_operation_push_message
+msgid "Field Operation Push Message"
+msgstr "Saha Operasyonu Push Mesajı"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_push_device__target_type__fid
+msgid "Firebase Installation ID"
+msgstr "Firebase Kurulum Kimliği"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation__id
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_login_attempt__id
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__id
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__id
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__id
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_fcm__id
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__id
+msgid "ID"
+msgstr "Kimlik"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_login_attempt__ip
+msgid "Ip"
+msgstr "IP"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_login_attempt__write_uid
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__write_uid
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__write_uid
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__write_uid
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__write_uid
+msgid "Last Updated by"
+msgstr "Son Güncelleyen"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_login_attempt__write_date
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__write_date
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__write_date
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__write_date
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__write_date
+msgid "Last Updated on"
+msgstr "Son Güncelleme"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_login_attempt__login
+msgid "Login"
+msgstr "Giriş"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__payload
+msgid "Payload"
+msgstr "Yük"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_push_message__state__pending
+msgid "Pending"
+msgstr "Bekliyor"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__platform
+msgid "Platform"
+msgstr "Platform"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_mobile_token__token_type__refresh
+msgid "Refresh"
+msgstr "Yenile"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__registered_at
+msgid "Registered At"
+msgstr "Kayıt Zamanı"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__request_key
+msgid "Request Key"
+msgstr "İstek Anahtarı"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__revoked
+msgid "Revoked"
+msgstr "İptal Edildi"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_push_message__state__sent
+msgid "Sent"
+msgstr "Gönderildi"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__sent_at
+msgid "Sent At"
+msgstr "Gönderim Zamanı"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_push_message__state__skipped
+msgid "Skipped"
+msgstr "Atlandı"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__state
+msgid "State"
+msgstr "Durum"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_login_attempt__success
+msgid "Success"
+msgstr "Başarılı"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__target
+msgid "Target"
+msgstr "Hedef"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__target_type
+msgid "Target Type"
+msgstr "Hedef Türü"
+
+#. module: field_operation_api
+#: model:ir.model.constraint,message:field_operation_api.constraint_field_operation_push_device_target_uniq
+msgid "This push target is already registered."
+msgstr "Bu push hedefi zaten kayıtlı."
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__title
+msgid "Title"
+msgstr "Başlık"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__token_hash
+msgid "Token Hash"
+msgstr "Belirteç Hash'i"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__token_type
+msgid "Token Type"
+msgstr "Belirteç Türü"
+
+#. module: field_operation_api
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_request__user_id
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_mobile_token__user_id
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_device__user_id
+#: model:ir.model.fields,field_description:field_operation_api.field_field_operation_push_message__user_id
+msgid "User"
+msgstr "Kullanıcı"
+
+#. module: field_operation_api
+#: model:ir.model.fields.selection,name:field_operation_api.selection__field_operation_push_device__platform__ios
+msgid "iOS"
+msgstr "iOS"

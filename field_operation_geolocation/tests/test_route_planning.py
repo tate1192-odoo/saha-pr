@@ -229,9 +229,12 @@ class TestRoutePlanGeolocation(TransactionCase):
             cls.provider = cls.env["maps.website"].create(
                 {
                     "name": "Test Map",
-                    "lat_lon_url": "https://example.com/?lat={LATITUDE}&lon={LONGITUDE}",
-                    "route_lat_lon_url": "https://example.com/route?from={START_LATITUDE},"
-                    "{START_LONGITUDE}&to={DEST_LATITUDE},{DEST_LONGITUDE}",
+                    "lat_lon_url": "https://example.com/?lat={LATITUDE}"
+                    "&lon={LONGITUDE}",
+                    "route_lat_lon_url": (
+                        "https://example.com/route?from={START_LATITUDE},"
+                        "{START_LONGITUDE}&to={DEST_LATITUDE},{DEST_LONGITUDE}"
+                    ),
                 }
             )
         cls.env.user.route_map_website_id = cls.provider
@@ -434,9 +437,12 @@ class TestSelectedRouteAction(TransactionCase):
             {
                 "name": "OSM Test",
                 "provider_type": "openstreetmap",
-                "lat_lon_url": "https://www.openstreetmap.org/?mlat={LATITUDE}&mlon={LONGITUDE}",
-                "route_lat_lon_url": "https://example.com/route?from={START_LATITUDE},"
-                "{START_LONGITUDE}&to={DEST_LATITUDE},{DEST_LONGITUDE}",
+                "lat_lon_url": "https://www.openstreetmap.org/?mlat={LATITUDE}"
+                "&mlon={LONGITUDE}",
+                "route_lat_lon_url": (
+                    "https://example.com/route?from={START_LATITUDE},"
+                    "{START_LONGITUDE}&to={DEST_LATITUDE},{DEST_LONGITUDE}"
+                ),
             }
         )
         cls.env.user.route_map_website_id = cls.provider
@@ -696,8 +702,11 @@ class TestRouteProviders(TransactionCase):
     def test_here_falls_back_to_its_template(self):
         provider = self._provider(
             "here",
-            route_lat_lon_url="https://www.here.com/directions-app/?destination="
-            "{DEST_LATITUDE},{DEST_LONGITUDE}&origin={START_LATITUDE},{START_LONGITUDE}",
+            route_lat_lon_url=(
+                "https://www.here.com/directions-app/?destination="
+                "{DEST_LATITUDE},{DEST_LONGITUDE}"
+                "&origin={START_LATITUDE},{START_LONGITUDE}"
+            ),
         )
         url = provider._get_route_url(
             {"latitude": 41.0, "longitude": 29.0}, ["40.0,28.0"]

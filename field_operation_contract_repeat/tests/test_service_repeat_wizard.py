@@ -229,7 +229,8 @@ class TestContractRepeatWizard(TransactionCase):
     # ------------------------------------------------------------------
     def test_the_button_carries_the_group_and_the_current_contract(self):
         arch = self.env.ref(
-            "field_operation_contract_repeat.field_operation_contract_view_form_inherit_repeat"
+            "field_operation_contract_repeat."
+            "field_operation_contract_view_form_inherit_repeat"
         ).arch
         self.assertIn("field_operation.group_field_operation_recurring", arch)
         self.assertIn("'default_contract_id': id", arch)
