@@ -96,6 +96,13 @@ class FieldOperation(models.Model):
         store=True,
         readonly=False,
     )
+    partner_root_id = fields.Many2one(
+        "res.partner",
+        compute="_compute_partner_root_id",
+        help="Partner whose contact subtree the selector offers: a person "
+        "customer itself, otherwise its top ancestor, so a branch or delivery "
+        "record gets the head office contacts.",
+    )
     contact_mobile = fields.Char(
         string="Phone",
         related="contact_id.phone",
@@ -334,8 +341,33 @@ class FieldOperation(models.Model):
         for order in self:
             order.contact_id = order._service_contact()
 
+    @api.depends("partner_id.type", "partner_id.parent_id", "partner_id.is_company")
+    def _compute_partner_root_id(self):
+        for order in self:
+            root = order.partner_id
+            if root and not root.is_company and root.type == "contact":
+                order.partner_root_id = root
+                continue
+            seen = set()
+            while root.parent_id and root.id not in seen:
+                seen.add(root.id)
+                root = root.parent_id
+            order.partner_root_id = root
+
+    def _first_contact_from(self, base):
+        """First contact person in the subtree rooted at ``base``, id order."""
+        return self.env["res.partner"].search(
+            [
+                ("id", "child_of", base.id),
+                ("type", "=", "contact"),
+                ("is_company", "=", False),
+            ],
+            order="id",
+            limit=1,
+        )
+
     def _service_contact(self):
-        """First contact person below the service address or the customer.
+        """First contact person of the service address or the customer.
 
         ``address_get(["contact"])`` is not usable here: a company's own ``type``
         is ``contact``, so the search stops at the customer company itself and
@@ -343,23 +375,22 @@ class FieldOperation(models.Model):
         contact at all.  Contacts may also hang under a delivery address
         (nested child, or a child of that child), so the whole subtree of the
         address and of the customer is searched with ``child_of``, id order.
-        A person partner falls back to itself, as before; a company never does.
+        When that subtree has no contact person — a branch or delivery record
+        chosen as the customer, its contacts live on the head office — the
+        search climbs the parent chain and takes the first ancestor whose
+        subtree has one.  A person partner falls back to itself; a company
+        never does.
         """
         Partner = self.env["res.partner"]
-        for base in (self.address_id, self.partner_id):
-            if not base:
-                continue
-            contact = Partner.search(
-                [
-                    ("id", "child_of", base.id),
-                    ("type", "=", "contact"),
-                    ("is_company", "=", False),
-                ],
-                order="id",
-                limit=1,
-            )
-            if contact:
-                return contact
+        for root in (self.address_id, self.partner_id):
+            base = root
+            seen = set()
+            while base and base.id not in seen:
+                seen.add(base.id)
+                contact = self._first_contact_from(base)
+                if contact:
+                    return contact
+                base = base.parent_id
         return Partner.browse()
 
     @api.depends("address_id.partner_latitude", "address_id.partner_longitude")

@@ -461,7 +461,17 @@ class TestFieldOperation(TransactionCase):
         view = self.env["field.operation"].get_view(view_type="form")
         arch = etree.fromstring(view["arch"])
         raw = arch.xpath("//field[@name='contact_id']")[0].get("domain")
-        return safe_eval(raw, {"partner_id": partner.id if partner else False})
+        operation = self.env["field.operation"].new(
+            {"partner_id": partner.id if partner else False}
+        )
+        operation._compute_partner_root_id()
+        return safe_eval(
+            raw,
+            {
+                "partner_id": operation.partner_id.id,
+                "partner_root_id": operation.partner_root_id.id,
+            },
+        )
 
     def test_17_contact_domain_offers_what_the_compute_picks(self):
         """The selector offers the contacts the compute may pick, and no more.
@@ -491,3 +501,33 @@ class TestFieldOperation(TransactionCase):
         person = Partner.create({"name": "Ayse Hanim"})
         self.assertIn(person, Partner.search(self._contact_domain(person)))
         self.assertFalse(Partner.search(self._contact_domain(False)))
+
+    def test_18_branch_customer_gets_the_head_office_contact(self):
+        """A branch/delivery record as customer uses the head office contact.
+
+        The contacts of a branch hang on the company above it, not on the
+        branch record; the compute climbs to the ancestor and the selector
+        offers the same set.
+        """
+        Partner = self.env["res.partner"]
+        company = Partner.create({"name": "Head Office Company", "is_company": True})
+        contact = Partner.create(
+            {"name": "Head Office Contact", "parent_id": company.id, "type": "contact"}
+        )
+        branch = Partner.create(
+            {"name": "Kadikoy Sube", "parent_id": company.id, "type": "delivery"}
+        )
+        operation = self.env["field.operation"].create(
+            {
+                "subject": "Branch Contact",
+                "partner_id": branch.id,
+                "address_id": branch.id,
+            }
+        )
+        self.assertEqual(operation.contact_id, contact)
+        self.assertEqual(operation.partner_root_id, company)
+
+        offered = Partner.search(self._contact_domain(branch))
+        self.assertIn(contact, offered)
+        self.assertNotIn(company, offered)
+        self.assertNotIn(branch, offered)

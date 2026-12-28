@@ -11,7 +11,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 
 | Modül | Sürüm | Lisans | Manifest adı |
 |---|---|---|---|
-| `field_operation` | `19.0.2.9.3` | AGPL-3 | Field Operation |
+| `field_operation` | `19.0.2.9.4` | AGPL-3 | Field Operation |
 | `field_operation_agreement` | `19.0.1.2.0` | AGPL-3 | Field Operation Agreement |
 | `field_operation_api` | `19.0.3.1.1` | AGPL-3 | Field Operation API |
 | `field_operation_attendance` | `19.0.1.1.0` | AGPL-3 | Field Operation Attendance Report |
@@ -49,6 +49,22 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
 
+## [field_operation: 19.0.2.9.4] — 2026-12-28 — #145
+
+### Şube (delivery) müşteride kontak üst firmadan gelir
+
+- **Kök neden:** 19.0.2.9.3 kuralı yalnızca kaydın kendisi ve alt ağacına bakıyordu;
+  şube/delivery kaydı müşteri seçildiğinde şubenin altında kontak olmadığı için
+  `contact_id` boş kalıyordu (kontaklar üst firmada; eski `address_get` yukarı
+  tırmanıyor ama firmayı `is_company` diye atıyordu).
+- **Düzeltme:** `_service_contact` alt ağaçta kontak bulamazsa ebeveyn zincirine
+  tırmanır ve ilk kontaklı atanın kontağını döndürür. Seçici domaini yeni
+  `partner_root_id` alanıyla müşterinin üst ağacını da kapsar.
+- **Migration yok:** eski boş `contact_id` kayıtları bilinçli olarak boş kalır
+  (geçmiş veriye dokunulmaz); gerektiğinde seçiciden seçilir.
+- **Test:** `test_18_branch_customer_gets_the_head_office_contact`; `test_17`
+  domain davranış testi `partner_root_id` ile güncellendi.
+
 ## [field_operation: 19.0.2.9.3] — 2026-12-28 — #144
 
 ### Müşteri firmada kontak boş kalıyor ve seçilemiyordu
@@ -69,10 +85,6 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
   '|', ('id', '=', partner_id), ('parent_id', 'child_of', partner_id)]` oldu:
   seçici compute'un seçebileceği kümeyi sunar (kişi müşteri kendisi dahil, teslimat
   adresleri ve alt firmalar hariç); müşteri boşken liste boş gelir.
-- **Migration:** `migrations/19.0.2.9.3/post-migration.py` yalnızca `contact_id`'si
-  boş `field.operation` kayıtlarını recompute eder (`-u` stored computed alanı
-  yeniden hesaplamaz; elle seçilmiş kontaklara dokunulmaz) ve aynı kayıtlarda
-  stored `contact_mobile` aynasını da tazeler.
 - **Regresyon testleri:** `test_15_contact_computed_from_company_children`,
   `test_16_contact_under_delivery_address_is_found` (iki seviye alt adres),
   `test_17_contact_domain_offers_what_the_compute_picks` (domain davranış testi:
