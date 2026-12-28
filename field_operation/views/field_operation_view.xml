@@ -158,7 +158,7 @@
                                    context="{'default_type':'delivery', 'show_address': True, 'show_vat': False, 'partner_display_name_hide_company': True}"
                                    options="{'no_create_edit': True, 'no_create': True,}"/>
                             <field name="contact_id"
-                                   domain="['|', ('parent_id', '=', partner_id), ('parent_id', '=', False)]"
+                                   domain="[('is_company', '=', False), ('type', '=', 'contact'), '|', ('id', '=', partner_id), ('parent_id', 'child_of', partner_id)]"
                                    context="{'partner_display_name_hide_company': True}"
                                    options="{'no_create_edit': True, 'no_create': True,}"/>
                             <field name="contact_mobile" widget="phone" options="{'enable_sms': false}"/>

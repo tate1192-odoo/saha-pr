@@ -11,7 +11,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 
 | Modül | Sürüm | Lisans | Manifest adı |
 |---|---|---|---|
-| `field_operation` | `19.0.2.9.2` | AGPL-3 | Field Operation |
+| `field_operation` | `19.0.2.9.3` | AGPL-3 | Field Operation |
 | `field_operation_agreement` | `19.0.1.2.0` | AGPL-3 | Field Operation Agreement |
 | `field_operation_api` | `19.0.3.1.1` | AGPL-3 | Field Operation API |
 | `field_operation_attendance` | `19.0.1.1.0` | AGPL-3 | Field Operation Attendance Report |
@@ -48,6 +48,35 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_timesheet` | `19.0.1.0.0` | AGPL-3 | Field Operation Timesheet |
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
+
+## [field_operation: 19.0.2.9.3] — 2026-12-28 — #144
+
+### Müşteri firmada kontak boş kalıyor ve seçilemiyordu
+
+- **Kök neden 1 (compute):** `_compute_service_contact` `address_get(["contact"])`
+  kullanıyordu. Firmanın kendi `type` değeri `contact` olduğu için bu arama firma
+  kaydının kendisini döndürüyor, kod da `is_company` diye `False` yapıyordu; firma
+  müşterilerde alt kontaklara hiç inilmiyor, 10+ adres ve 2 kontağı olan müşteride
+  `contact_id` boş kalıyordu.
+- **Kök neden 2 (domain):** `contact_id` domaini `['|', ('parent_id', '=', partner_id),
+  ('parent_id', '=', False)]` idi. Bir adresin altına bağlı (nested) kontaklar hiç
+  eşleşmiyor, boş aramada ilk 8 sonucu da `parent_id = False` dalından rastgele
+  firmalar dolduruyordu.
+- **Düzeltme:** kontak araması `_service_contact()` helper'ına alındı: önce servis
+  adresinin, sonra müşterinin `child_of` alt ağacındaki `type = contact` ve firma
+  olmayan kişiler (id sırasıyla ilk); yoksa kişi müşteride kendisi, firma asla
+  kontak olmaz. View domaini `[('is_company', '=', False), ('type', '=', 'contact'),
+  '|', ('id', '=', partner_id), ('parent_id', 'child_of', partner_id)]` oldu:
+  seçici compute'un seçebileceği kümeyi sunar (kişi müşteri kendisi dahil, teslimat
+  adresleri ve alt firmalar hariç); müşteri boşken liste boş gelir.
+- **Migration:** `migrations/19.0.2.9.3/post-migration.py` yalnızca `contact_id`'si
+  boş `field.operation` kayıtlarını recompute eder (`-u` stored computed alanı
+  yeniden hesaplamaz; elle seçilmiş kontaklara dokunulmaz) ve aynı kayıtlarda
+  stored `contact_mobile` aynasını da tazeler.
+- **Regresyon testleri:** `test_15_contact_computed_from_company_children`,
+  `test_16_contact_under_delivery_address_is_found` (iki seviye alt adres),
+  `test_17_contact_domain_offers_what_the_compute_picks` (domain davranış testi:
+  firma, kişi müşteri, boş müşteri).
 
 ## [field_operation_api: 19.0.3.1.1] — 2026-12-25 — #142
 
