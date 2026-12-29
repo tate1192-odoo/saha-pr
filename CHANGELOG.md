@@ -50,6 +50,26 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_whatsapp` | `19.0.1.1.0` | AGPL-3 | Field Operation WhatsApp |
 | `field_operation_worker` | `19.0.1.2.0` | AGPL-3 | Field Operation Worker |
 
+## [field_operation_flue: 19.0.1.0.0] — 2026-12-29 — #147
+
+### Yeni modül: baca temizlik raporu (İBD-10001)
+
+- `field.operation` üzerine baca alanları: rapor no (`FLU-<yıl>-` serisi, yalnız servis
+  tipi `flue` olan operasyonlarda), yetki belge no, doğalgaz tesis no, baca tipi
+  (ısıtma/pişirme) + ısıtma cihazı, kullanılan yakıt türü, baca türü, baca yapı cinsi,
+  yetkili belge no / geçerlilik / iletişim, araç plaka no, yapılamayan işler, sonraki
+  temizlik tarihi.
+- Yeni modeller: `field.operation.flue.line` (ölçüm satırları: sistem / serbest ölçü /
+  adet / not) ve `field.operation.flue.check` (formun 10 sorusu, Evet/Hayır).
+- Kontrol listesi baca operasyonunda otomatik oluşturulur; tip sonradan `flue`
+  yapıldığında eksik maddeler tamamlanır, mevcut cevaplar korunur.
+- `field.operation.type` seçimine `flue`; "Flue" sayfası yalnız bu tipte görünür.
+- QWeb PDF "Baca Temizlik Raporu": müşteri + kontak + adres, baca bilgileri, ölçüm
+  tablosu, kontrol listesi (Evet/No sütunlarında X), yapılamayan işler, yetkili ve firma
+  bilgileri, imzalar.
+- `i18n/tr.po` + `.pot`, README, ikon; CI modül listesi ve CHANGELOG tablosu güncellendi.
+- Test: 7 test (`tests/test_field_operation_flue.py`), probe DB'de yeşil.
+
 ## [field_operation: 19.0.2.9.4] — 2026-12-28 — #145
 
 ### Şube (delivery) müşteride kontak üst firmadan gelir
