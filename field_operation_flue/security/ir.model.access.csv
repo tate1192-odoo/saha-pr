@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+flue_line_worker,Flue Measurement Lines Worker,model_field_operation_flue_line,field_operation.service_group_worker,1,1,1,0
+flue_line_user,Flue Measurement Lines User,model_field_operation_flue_line,field_operation.service_group_user,1,1,1,1
+flue_line_manager,Flue Measurement Lines Manager,model_field_operation_flue_line,field_operation.service_group_manager,1,1,1,1
+flue_check_worker,Flue Checklist Lines Worker,model_field_operation_flue_check,field_operation.service_group_worker,1,1,1,0
+flue_check_user,Flue Checklist Lines User,model_field_operation_flue_check,field_operation.service_group_user,1,1,1,1
+flue_check_manager,Flue Checklist Lines Manager,model_field_operation_flue_check,field_operation.service_group_manager,1,1,1,1

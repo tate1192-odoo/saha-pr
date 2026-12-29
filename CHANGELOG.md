@@ -21,6 +21,7 @@ Biçim: `## [modül: sürüm] — YYYY-AA-GG — commit SHA / PR no` + açıklam
 | `field_operation_cost` | `19.0.1.0.0` | AGPL-3 | Field Operation Cost |
 | `field_operation_disinfect` | `19.0.1.3.0` | AGPL-3 | Field Operation Disinfect |
 | `field_operation_disinfect_common` | `19.0.1.0.0` | AGPL-3 | Field Operation Disinfect Common |
+| `field_operation_flue` | `19.0.1.0.0` | AGPL-3 | Field Operation Flue |
 | `field_operation_forms` | `19.0.1.2.0` | AGPL-3 | Field Operation Forms |
 | `field_operation_forms_api` | `19.0.1.3.0` | AGPL-3 | Field Operation Forms API |
 | `field_operation_forms_disinfect` | `19.0.1.0.0` | AGPL-3 | Field Operation Forms Disinfect |

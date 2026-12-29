@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <rect width="256" height="256" rx="56" fill="#37474F"/>
+  <rect x="96" y="30" width="64" height="26" rx="6" fill="#CFD8DC"/>
+  <rect x="108" y="56" width="40" height="150" rx="6" fill="#ECEFF1"/>
+  <path d="M108 86H148M108 116H148M108 146H148M108 176H148" stroke="#B0BEC5" stroke-width="6"/>
+  <circle cx="190" cy="190" r="42" fill="#FFFFFF"/>
+  <circle cx="190" cy="190" r="34" fill="#37474F"/>
+  <text x="190" y="201" text-anchor="middle" font-family="Lato, DejaVu Sans, Arial, sans-serif"
+        font-size="28" font-weight="700" fill="#FFFFFF">FL</text>
+</svg>

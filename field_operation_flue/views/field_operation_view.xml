@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_field_operation_flue_form" model="ir.ui.view">
+        <field name="name">field.operation.flue.form</field>
+        <field name="model">field.operation</field>
+        <field name="inherit_id" ref="field_operation.view_field_operation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook/page[@name='solution']" position="after">
+                <page string="Flue" name="flue"
+                      invisible="service_type_id.type != 'flue'">
+                    <group>
+                        <group>
+                            <field name="flue_no"/>
+                            <field name="flue_authorization_no"/>
+                            <field name="flue_gas_installation_no"/>
+                        </group>
+                        <group>
+                            <field name="flue_next_cleaning_date"/>
+                            <field name="flue_vehicle_plate"/>
+                            <field name="flue_officer_cert_no"/>
+                            <field name="flue_officer_cert_valid_until"/>
+                            <field name="flue_officer_phone"/>
+                        </group>
+                    </group>
+                    <group string="Flue">
+                        <group>
+                            <field name="flue_category"/>
+                            <field name="flue_heating_device"
+                                   invisible="flue_category != 'heating'"/>
+                        </group>
+                        <group>
+                            <field name="flue_fuel_type"/>
+                            <field name="flue_type"/>
+                            <field name="flue_structure"/>
+                        </group>
+                    </group>
+                    <group string="Measurements">
+                        <field name="flue_line_ids" nolabel="1"
+                               context="{'default_operation_id': id}">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="system"/>
+                                <field name="measure"/>
+                                <field name="quantity"/>
+                                <field name="note"/>
+                            </list>
+                        </field>
+                    </group>
+                    <group string="Checklist">
+                        <field name="flue_check_ids" nolabel="1"
+                               context="{'default_operation_id': id}">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle" optional="hide"/>
+                                <field name="item"/>
+                                <field name="result"/>
+                            </list>
+                        </field>
+                    </group>
+                    <field name="flue_work_not_done"
+                           placeholder="Work that could not be done and why"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

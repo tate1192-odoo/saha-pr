@@ -1,0 +1,609 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* field_operation_flue
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 20:25+0000\n"
+"PO-Revision-Date: 2026-12-29 20:25+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: field_operation_flue
+#: model:ir.actions.report,print_report_name:field_operation_flue.action_flue_report
+msgid "'Flue Cleaning Report - %s' % object.name"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span> - </span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span> / </span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span>Authorization Certificate No:</span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span>Certificate No:</span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span>Certificate Valid Until:</span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span>End:</span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span>Gas Installation No:</span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span>Phone:</span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span>Report No:</span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span>Start:</span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<span>Vehicle Plate:</span>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<strong>Address:</strong>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<strong>Cleaning Company:</strong>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<strong>Customer:</strong>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<strong>Flue Cleaning Officer:</strong>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<strong>Next Cleaning Date:</strong>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<strong>Points to Check</strong>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "<strong>Technicians:</strong>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid ""
+"<strong>Work Not Done and Reasons:</strong>\n"
+"                <br/>"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.constraint,message:field_operation_flue.constraint_field_operation_flue_check_operation_item_uniq
+msgid "A checklist item can appear only once per operation!"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,help:field_operation_flue.field_field_operation__flue_no
+msgid "Assigned from the field.flue sequence when the service type is flue."
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__clearance
+msgid "At least 6 m away from the nearest tall obstacle"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_authorization_no
+msgid "Authorization Certificate No"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_heating_device__boiler
+msgid "Boiler"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_structure__brick
+msgid "Brick"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_type__cascade
+msgid "Cascade Flue"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_type__central
+msgid "Central Flue"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_structure__ceramic
+msgid "Ceramic"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__item
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Check"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.view_field_operation_flue_form
+msgid "Checklist"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_fuel_type__coal
+msgid "Coal"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_heating_device__combi
+msgid "Combi"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__company_id
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__company_id
+msgid "Company"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_structure__composite_liner
+msgid "Composite Liner"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_structure__concrete
+msgid "Concrete"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__connection_insulation
+msgid "Connection point insulation done"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_line__system__control_cover
+msgid "Control Cover"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_category__cooking
+msgid "Cooking System Flue"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__create_uid
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__create_date
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Customer"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__display_name
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__display_name
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__display_name
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_type__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_line__system__fan
+msgid "Fan"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model,name:field_operation_flue.model_field_operation
+msgid "Field Operation"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model,name:field_operation_flue.model_field_operation_type
+msgid "Field Operation Type"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_line__system__filter
+msgid "Filter"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_heating_device__fireplace
+msgid "Fireplace"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.view_field_operation_flue_form
+msgid "Flue"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_category
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Flue Category"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_check_ids
+msgid "Flue Checklist"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model,name:field_operation_flue.model_field_operation_flue_check
+msgid "Flue Checklist Line"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_type__type__flue
+msgid "Flue Cleaning"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.actions.report,name:field_operation_flue.action_flue_report
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Flue Cleaning Report"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model,name:field_operation_flue.model_field_operation_flue_line
+msgid "Flue Measurement Line"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_line_ids
+msgid "Flue Measurements"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_structure
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Flue Structure"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_type
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Flue Type"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__cap
+msgid "Flue cap present"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__cleaned
+msgid "Flue cleaned"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__min_diameter
+msgid "Flue diameter min. 13 cm"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__draft_test
+msgid "Flue draft test done / passed"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__ridge
+msgid "Flue exceeds the roof ridge by 0.80 m"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__suitable
+msgid "Flue suitable for use"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Form code: İBD-10001"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,help:field_operation_flue.field_field_operation_flue_line__measure
+msgid "Free text as written on the report, for example 3+1 MT."
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_fuel_type__fuel_oil
+msgid "Fuel Oil"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_fuel_type
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Fuel Type"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_gas_installation_no
+msgid "Gas Installation No"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_heating_device
+msgid "Heating Device"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_category__heating
+msgid "Heating System Flue"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_line__system__hood
+msgid "Hood"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_line__system__horizontal_duct
+msgid "Horizontal Duct"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__id
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__id
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__id
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_type__id
+msgid "ID"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_type__independent
+msgid "Independent Flue"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_fuel_type__lpg
+msgid "LPG"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__write_uid
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__write_date
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__measure
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Measure"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.view_field_operation_flue_form
+msgid "Measurements"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_structure__metal
+msgid "Metal"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_fuel_type__natural_gas
+msgid "Natural Gas"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_next_cleaning_date
+msgid "Next Cleaning"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__result__no
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "No"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__integrity
+msgid "No cracks, flaking or narrowing in the flue"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__note
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Note"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_officer_cert_no
+msgid "Officer Certificate No"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_officer_cert_valid_until
+msgid "Officer Certificate Valid Until"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_officer_phone
+msgid "Officer Phone"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__operation_id
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__operation_id
+msgid "Operation"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_fuel_type__other
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_line__system__other
+msgid "Other"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_line__system__oven
+msgid "Oven"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_structure__plastic
+msgid "Plastic"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__quantity
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Qty"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_no
+msgid "Report No"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__result
+msgid "Result"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_check__sequence
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_type__type
+msgid "Service Type"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_type__shared
+msgid "Shared (Shunt) Flue"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Signature"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_type__single
+msgid "Single Flue"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Softteknik"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_heating_device__stove
+msgid "Stove"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation_flue_line__system
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "System"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_vehicle_plate
+msgid "Vehicle Plate"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__item__room_vent
+msgid "Vent present in the appliance room"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_line__system__vertical_duct
+msgid "Vertical Duct"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_heating_device__water_heater
+msgid "Water Heater"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation__flue_fuel_type__wood
+msgid "Wood"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields,field_description:field_operation_flue.field_field_operation__flue_work_not_done
+msgid "Work Not Done and Reasons"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.view_field_operation_flue_form
+msgid "Work that could not be done and why"
+msgstr ""
+
+#. module: field_operation_flue
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "X"
+msgstr ""
+
+#. module: field_operation_flue
+#: model:ir.model.fields.selection,name:field_operation_flue.selection__field_operation_flue_check__result__yes
+#: model_terms:ir.ui.view,arch_db:field_operation_flue.flue_layout
+msgid "Yes"
+msgstr ""

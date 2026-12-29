@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Field worker: only flue lines of their own operations -->
+        <record id="flue_line_worker_rule" model="ir.rule">
+            <field name="name">Flue Measurement: Personal Data</field>
+            <field name="model_id" ref="model_field_operation_flue_line"/>
+            <field name="domain_force">['|',
+                ('operation_id.team_leader_id', '=', user.id),
+                ('operation_id.person_ids.user_id', '=', user.id)
+                ]
+            </field>
+            <field name="groups" eval="[(4, ref('field_operation.service_group_worker'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="flue_line_office_rule" model="ir.rule">
+            <field name="name">Flue Measurement: Office</field>
+            <field name="model_id" ref="model_field_operation_flue_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('field_operation.service_group_user'))]"/>
+        </record>
+
+        <record id="flue_line_manager_rule" model="ir.rule">
+            <field name="name">Flue Measurement: Manager</field>
+            <field name="model_id" ref="model_field_operation_flue_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('field_operation.service_group_manager'))]"/>
+        </record>
+
+        <record id="flue_line_company_rule" model="ir.rule">
+            <field name="name">Flue Measurement: Multi-Company</field>
+            <field name="model_id" ref="model_field_operation_flue_line"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- Field worker: only checklist lines of their own operations -->
+        <record id="flue_check_worker_rule" model="ir.rule">
+            <field name="name">Flue Checklist: Personal Data</field>
+            <field name="model_id" ref="model_field_operation_flue_check"/>
+            <field name="domain_force">['|',
+                ('operation_id.team_leader_id', '=', user.id),
+                ('operation_id.person_ids.user_id', '=', user.id)
+                ]
+            </field>
+            <field name="groups" eval="[(4, ref('field_operation.service_group_worker'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="flue_check_office_rule" model="ir.rule">
+            <field name="name">Flue Checklist: Office</field>
+            <field name="model_id" ref="model_field_operation_flue_check"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('field_operation.service_group_user'))]"/>
+        </record>
+
+        <record id="flue_check_manager_rule" model="ir.rule">
+            <field name="name">Flue Checklist: Manager</field>
+            <field name="model_id" ref="model_field_operation_flue_check"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('field_operation.service_group_manager'))]"/>
+        </record>
+
+        <record id="flue_check_company_rule" model="ir.rule">
+            <field name="name">Flue Checklist: Multi-Company</field>
+            <field name="model_id" ref="model_field_operation_flue_check"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>
